@@ -44,11 +44,8 @@
  }
 
  function simpleLegacyConsumption(r){
-  if(!r?.simpleEligible||r.year>=2033)return 0;
-  const shares=root.splitShares?.[r.annex]||splitShares?.[r.annex];
-  if(!shares)return 0;
-  const replacement=((shares.cbs33?.[r.sr.idx]||0)+(shares.ibs33?.[r.sr.idx]||0))/100;
-  return Math.max(0,r.das*replacement-r.embedded);
+  if(r?.simpleProjection?.valid)return r.simpleProjection.legacyConsumption;
+  return 0;
  }
 
  function modelConsumptionTax(r,modelKey){

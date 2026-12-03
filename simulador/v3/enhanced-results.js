@@ -3,10 +3,9 @@ function moneyPct(amount,revenue){
  return `<strong>${brl2.format(amount)}</strong><small>${pct1(p)}</small>`;
 }
 function currentReference(r){
- if(!r.simpleEligible)return null;
- const sr=simplesRate(r.annex,num('rbt12'),2033),das=r.annualRevenue*sr.effective,s=splitShares[r.annex],i=sr.idx;
- const cbs=das*(s.cbs33[i]||0)/100,ibs=das*(s.ibs33[i]||0)/100;
- return{cbs,ibs,gross:cbs+ibs,net:cbs+ibs,das,sr};
+ if(!r.simpleComputable)return null;
+ const m=window.RTSimplesBridge.calculate({year:2033,annex:r.annex,rbt12:r.rbt12,monthlyRevenue:r.monthlyRevenue,confirmed:true,homogeneous:true});if(!m.valid)return null;
+ return{cbs:m.cbs,ibs:m.ibs,gross:m.embedded,net:m.embedded,das:m.das,sr:r.sr};
 }
 function renderEligibilityBanner(r){
  const box=$('eligibilityBanner');if(!box)return;
@@ -28,12 +27,12 @@ function renderReferenceComparison(all){
  }
  set('cmp2027Cbs',moneyPct(c27,y27.annualRevenue));set('cmp2027Ibs',moneyPct(i27,y27.annualRevenue));set('cmp2027Gross',moneyPct(y27.grossVat,y27.annualRevenue));set('cmp2027Credit',moneyPct(y27.inputCredit,y27.annualRevenue));set('cmp2027Net',moneyPct(y27.netVat,y27.annualRevenue));
  set('cmp2033Cbs',moneyPct(c33,y33.annualRevenue));set('cmp2033Ibs',moneyPct(i33,y33.annualRevenue));set('cmp2033Gross',moneyPct(y33.grossVat,y33.annualRevenue));set('cmp2033Credit',moneyPct(y33.inputCredit,y33.annualRevenue));set('cmp2033Net',moneyPct(y33.netVat,y33.annualRevenue));
- const title=$('vatCompareTitle');if(title)title.textContent=cur?'IBS/CBS: referência atual × 2027 × 2033':'IBS/CBS no regime regular: 2027 × 2033';
- const curHead=$('currentDasHead');if(curHead)curHead.textContent=cur?'Referência atual no DAS':'Simples / DAS';
+ const title=$('vatCompareTitle');if(title)title.textContent=cur?'IBS/CBS: Simples em 2033 × regime regular em 2027 e 2033':'IBS/CBS no regime regular: 2027 × 2033';
+ const curHead=$('currentDasHead');if(curHead)curHead.textContent=cur?'Simples em 2033 (referência)':'Simples / DAS';
  let mobile=$('mobileCompare');
  if(!mobile){mobile=document.createElement('div');mobile.id='mobileCompare';mobile.className='mobileCompare';document.querySelector('.compareWrap')?.after(mobile)}
  const card=(title,subtitle,rows,focus=false)=>`<article class="mobileCompareCard ${focus?'focus':''}"><div class="mobileCompareHead"><strong>${title}</strong><span>${subtitle}</span></div>${rows.map(([label,value])=>`<div class="mobileCompareRow"><span>${label}</span><div>${value}</div></div>`).join('')}</article>`;
- const currentCard=cur?card('Referência atual','Parcela do DAS ligada aos tributos substituídos',[['CBS / federais',moneyPct(cur.cbs,y27.annualRevenue)],['IBS / ICMS-ISS',moneyPct(cur.ibs,y27.annualRevenue)],['Débito bruto',moneyPct(cur.gross,y27.annualRevenue)],['Crédito sobre insumos','—'],['Carga líquida',moneyPct(cur.net,y27.annualRevenue)]])
+ const currentCard=cur?card('Simples em 2033','Parcela de IBS/CBS no DAS',[['CBS',moneyPct(cur.cbs,y27.annualRevenue)],['IBS',moneyPct(cur.ibs,y27.annualRevenue)],['Débito bruto',moneyPct(cur.gross,y27.annualRevenue)],['Crédito sobre insumos','—'],['Carga líquida',moneyPct(cur.net,y27.annualRevenue)]])
  :card('Simples / DAS','Não aplicável à análise prospectiva',[['CBS / federais','N/A'],['IBS / ICMS-ISS','N/A'],['Débito bruto','N/A'],['Crédito sobre insumos','N/A'],['Carga líquida','N/A']]);
  mobile.innerHTML=currentCard+card('2027','Início da cobrança regular',[['CBS',moneyPct(c27,y27.annualRevenue)],['IBS',moneyPct(i27,y27.annualRevenue)],['Débito bruto',moneyPct(y27.grossVat,y27.annualRevenue)],['Crédito sobre insumos',moneyPct(y27.inputCredit,y27.annualRevenue)],['Carga líquida',moneyPct(y27.netVat,y27.annualRevenue)]],true)+card('2033','Regime pleno',[['CBS',moneyPct(c33,y33.annualRevenue)],['IBS',moneyPct(i33,y33.annualRevenue)],['Débito bruto',moneyPct(y33.grossVat,y33.annualRevenue)],['Crédito sobre insumos',moneyPct(y33.inputCredit,y33.annualRevenue)],['Carga líquida',moneyPct(y33.netVat,y33.annualRevenue)]]);
 }

@@ -58,6 +58,8 @@ function validateDiagnosisInputs(){
  const errors=[];
  if(num('monthlyRevenue')<=0)errors.push('Confirme o faturamento médio mensal ou o faturamento bruto anual.');
  if(num('rbt12')<=0)errors.push('Informe o faturamento bruto dos últimos 12 meses.');
+ const eligibility=simpleEligibility();
+ if(eligibility.confirmed){const reason=window.RTSimplesBridge.scope({confirmed:true,rbt12:num('rbt12'),monthlyRevenue:num('monthlyRevenue'),annex:$('annex')?.value,homogeneous:$('simpleHomogeneous2027')?.checked===true,factorPending:!!cnaeSuggestion?.factorR&&$('factorMode')?.value==='auto'&&!hasFieldValue('monthlyPayroll')});if(reason)errors.push(reason);if($('annex')?.value==='IV'&&!hasFieldValue('monthlyCppBase'))errors.push('Informe a base mensal de CPP fora do DAS para o Anexo IV.');}
  const mix=['mixFull','mix30','mix40','mix60','mixZero'].reduce((s,id)=>s+num(id),0);
  if(Math.abs(mix-100)>.01)errors.push(`A composição do faturamento precisa somar 100%. No momento soma ${mix.toLocaleString('pt-BR',{maximumFractionDigits:1})}%.`);
  return errors;

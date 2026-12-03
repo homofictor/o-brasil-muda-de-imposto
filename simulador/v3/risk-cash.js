@@ -1,5 +1,6 @@
 function recommendation(r){
  if(r.isMei)return{key:'mei',title:'MEI: regime híbrido indisponível',text:'O MEI possui regras próprias e não pode optar pela apuração regular de IBS/CBS. Confirme a permanência no SIMEI e as regras específicas aplicáveis.'};
+ if(r.simpleEligible&&(!r.simpleComputable||r.allModels.find(m=>m.key==='pure')?.valid===false))return{key:'pending',title:'Comparação do Simples pendente',text:r.allModels.find(m=>m.key==='pure')?.validationMessage||'Valide a base do DAS antes de comparar os regimes.'};
  if(r.eligibility.status==='over_limit'){
   const best=[r.allModels.find(m=>m.key==='presumed'),r.allModels.find(m=>m.key==='real')].sort((a,b)=>a.total-b.total)[0];
   return{key:best.key,title:`${best.name} entre os cenários modelados`,text:`O RBT12 informado supera R$ 4,8 milhões. Simples Nacional e Simples híbrido foram excluídos da análise prospectiva. Entre os cenários fora do Simples modelados, ${best.name} apresenta a menor saída anual estimada, sujeita à validação contábil detalhada.`};

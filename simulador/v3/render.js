@@ -6,7 +6,7 @@ function renderTimeline(all){
  $('timelineBody').innerHTML=all.map(r=>{
   const rec=recommendation(r);
   if(r.isMei)return`<tr class="${r.year===selectedYear?'selected':''}"><td><b>${r.year}</b></td><td colspan="6">Cálculo dos Anexos I a V não aplicável ao DAS-MEI</td><td class="best">${rec.title}</td></tr>`;
-  const embedded=r.simpleEligible?brl.format(r.embedded):'N/A';
+  const embedded=r.simpleComputable?brl.format(r.embedded):'N/A';
   return`<tr class="${r.year===selectedYear?'selected':''}"><td><b>${r.year}</b></td><td>${pct1(r.rr.cbs*r.factor)}</td><td>${pct1(r.rr.ibs*r.factor)}</td><td>${brl.format(r.grossVat)}</td><td>${brl.format(r.inputCredit)}</td><td>${brl.format(r.netVat)}</td><td>${embedded}</td><td class="best">${rec.title}</td></tr>`
  }).join('');
 }
@@ -19,3 +19,5 @@ function renderCash(r){
  const c=cashMetrics(r);if(c.notApplicable){$('workingCapital').textContent='Não aplicável';$('workingCapitalText').textContent='O cenário de split do regime regular não é calculado para MEI.';['grossSplit','floatReplacement','temporaryExcess','financingGap','financingCost'].forEach(id=>$(id).textContent='—');$('cashPer100').textContent='—';return}
  $('workingCapital').textContent=brl.format(c.working);$('workingCapitalText').textContent=c.reserveKnown?`Reposição do float e eventual retenção temporária excedente. Reserva financeira considerada: ${brl.format(c.reserve)}.`:'Reposição do float e eventual retenção temporária excedente. Informe caixa/aplicações para calcular o gap de financiamento.';$('grossSplit').textContent=brl.format(c.grossMonthly);$('floatReplacement').textContent=brl.format(c.floatReplacement);$('temporaryExcess').textContent=brl.format(c.temporaryExcess);$('financingGap').textContent=c.gap==null?'—':brl.format(c.gap);$('financingCost').textContent=c.cost==null?'—':brl.format(c.cost);$('cashPer100').textContent=brl2.format(c.cash100);
 }
+
+function renderSimpleTransition(all){const panel=$('simpleTransitionPanel'),body=$('simpleTransitionBody');if(!panel||!body)return;const valid=all.every(r=>r.simpleEligible&&r.simpleComputable&&r.allModels.find(m=>m.key==='pure')?.valid&&r.allModels.find(m=>m.key==='hybrid')?.valid);panel.hidden=!valid;body.replaceChildren();if(!valid)return;for(const r of all){const row=document.createElement('tr');for(const value of [r.year,...[r.das,r.dasCbs,r.dasIbs,r.dasWithout,r.pureTotal,r.hybridTotal,r.hybridTotal-r.pureTotal].map(x=>brl2.format(x))]){const cell=document.createElement('td');cell.textContent=value;row.appendChild(cell)}body.appendChild(row)}}

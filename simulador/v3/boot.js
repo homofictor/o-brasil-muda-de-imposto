@@ -77,7 +77,7 @@ function deadline(r){
 }
 function calculate(){
  if(companyData&&!sectorSuggestion){historicalSimpleReported=companyData.opcao_pelo_simples===true;sectorSuggestion=sectorProfile(companyData.cnae_fiscal,companyData.cnae_fiscal_descricao);applySectorProfile(sectorSuggestion);}
- financialMetrics();refreshEligibilityUi();applyFactorR();if(typeof syncMixFull==='function')syncMixFull(false);revenueRateFactor();renderYearButtons();if($('yearRange'))$('yearRange').value=selectedYear;
+ financialMetrics();refreshEligibilityUi();applyFactorR();if($('simpleScope2027'))$('simpleScope2027').hidden=!simpleEligibility().confirmed;if(typeof syncMixFull==='function')syncMixFull(false);revenueRateFactor();renderYearButtons();if($('yearRange'))$('yearRange').value=selectedYear;
  const all=years.map(modelForYear);const r=all.find(x=>x.year===selectedYear);const rec=recommendation(r);const structural=all.find(x=>x.year===2033);const srec=recommendation(structural);
  renderEligibilityBanner(r);deadline(r);
  $('recommendationTitle').textContent=`${rec.title} em ${selectedYear}`;$('recommendationText').textContent=rec.text;
@@ -85,8 +85,8 @@ function calculate(){
  $('structuralDecision').textContent=srec.title;$('structuralReason').textContent=srec.text;
  const fr=factorRValue();$('factorResult').textContent=r.simpleEligible?pct1(fr):'N/A';$('factorResultText').textContent=r.simpleEligible?(cnaeSuggestion?.factorR?(fr>=.28?'Pelas premissas, tende ao Anexo III.':'Pelas premissas, tende ao Anexo V.'):'Exibido como indicador de referência.'):'Fator R não entra na análise prospectiva quando o Simples não é alternativa confirmada.';
  if(typeof renderReferenceComparison==='function')renderReferenceComparison(all);
- renderVatSummary(r);renderTimeline(all);renderModels(r,rec);renderCompetition(r);renderCash(r);if(typeof renderEconomicImpact==='function')renderEconomicImpact(r);renderActions(r,rec);renderNarrative(r,rec,structural,srec);if(typeof renderProfitSensitivity==='function')renderProfitSensitivity();if(typeof renderTaxBridge==='function')renderTaxBridge();if(typeof renderDiagnosisExplanation==='function')renderDiagnosisExplanation();if(typeof refreshMoneyInputs==='function')refreshMoneyInputs();
- try{localStorage.setItem('brmi_v3',JSON.stringify(Object.fromEntries([...document.querySelectorAll('input,select')].filter(el=>el.id&&!['yearRange','cnpj','cashReserve','workingCapitalNet','debtAverage'].includes(el.id)).map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]))))}catch(_){}
+ renderVatSummary(r);renderTimeline(all);renderSimpleTransition(all);renderModels(r,rec);renderCompetition(r);renderCash(r);if(typeof renderEconomicImpact==='function')renderEconomicImpact(r);renderActions(r,rec);renderNarrative(r,rec,structural,srec);if(typeof renderProfitSensitivity==='function')renderProfitSensitivity();if(typeof renderTaxBridge==='function')renderTaxBridge();if(typeof renderDiagnosisExplanation==='function')renderDiagnosisExplanation();if(typeof refreshMoneyInputs==='function')refreshMoneyInputs();
+ try{localStorage.setItem('brmi_v3',JSON.stringify(Object.fromEntries([...document.querySelectorAll('input,select')].filter(el=>el.id&&!['yearRange','cnpj','cashReserve','workingCapitalNet','debtAverage','simpleHomogeneous2027'].includes(el.id)).map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]))))}catch(_){}
 }
 function restore(){
  try{
