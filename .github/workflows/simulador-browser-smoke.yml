@@ -92,7 +92,15 @@ jobs:
             assert.equal(logoCheck.frameVisible, true);
             assert.equal(logoCheck.frameOverflow, 'hidden');
             assert.ok(logoCheck.imageWidth > logoCheck.frameWidth);
-            assert.match(logoCheck.src, /homo-fictor-logo-header\.png/);
+            assert.match(logoCheck.src, /brmi-icon\.svg/);
+
+            await page.waitForFunction(() => window.RTSimplesBridge && document.getElementById('simpleHomogeneous2027'));
+            const sharedEngine = await page.evaluate(() => {
+              const input = {year:2029,annex:'III',rbt12:3600000,monthlyRevenue:300000,confirmed:true,homogeneous:true};
+              const r = window.RTSimplesBridge.calculate(input);
+              return {valid:r.valid,cbs:r.cbs,ibs:r.ibs,iss:r.partilha?.ISS,blocked:!window.RTSimplesBridge.calculate({...input,homogeneous:false}).valid,table:!!document.getElementById('simpleTransitionBody')};
+            });
+            assert.deepEqual(sharedEngine,{valid:true,cbs:104584.8,ibs:22481.28,iss:162000,blocked:true,table:true});
 
             const initialCompletion = (await page.textContent('#fieldCompletionText') || '').trim();
             assert.match(initialCompletion, /^0 de \d+ campos confirmados$/);
