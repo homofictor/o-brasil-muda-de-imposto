@@ -1,5 +1,5 @@
-/* Simples Decisão 360 | DAS 2027-2028
- * Resolução CGSN 140/2018, Anexos I-V, redação dada pela Resolução 190/2026.
+/* Simples Decisão 360 | DAS 2027 a 2033
+ * Resolução CGSN 140/2018, Anexos I-V, redação dada pela Resolução 196/2026.
  * Modelo do caso padrão, sem receitas segregadas, substituição tributária,
  * exportações, monofasia, retenções, atividades mistas ou sublimites.
  * Casos excepcionais devem usar valores conferidos do PGDAS-D.
@@ -71,9 +71,26 @@
       ]
     }
   };
+  // Resolução CGSN 196/2026, art. 3, Anexos I-V (DOU 24/11/2026, pp. 6-18).
+  const futureCBS={I:[15.5,15.5,15.5,15.5,15.5],II:[14,14,14,14,14],III:[15.6,17.1,16.6,16.6,15.6],IV:[21.5,25,24,23,22],V:[17.15,17.15,18.15,19.15,17.15]};
+  const localShares={I:[34,34,33.5,33.5,33.5],II:[32,32,32,32,32],III:[33.5,32,32.5,32.5,33.5],IV:[44.5,40,40,40,40],V:[14,17,19,21,23.5]};
+  const issCaps={2027:5,2028:5,2029:4.5,2030:4,2031:3.5,2032:3,2033:0};
+  const capShares={III:{2029:{IRPJ:5.73,CSLL:5.01,CBS:22.33,CPP:62.13,IBS:4.8},2030:{IRPJ:5.46,CSLL:4.78,CBS:21.31,CPP:59.29,IBS:9.15},2031:{IRPJ:5.23,CSLL:4.57,CBS:20.38,CPP:56.69,IBS:13.13},2032:{IRPJ:5.01,CSLL:4.38,CBS:19.52,CPP:54.32,IBS:16.77}},IV:{2029:{IRPJ:29.38,CSLL:30,CBS:34.38,IBS:6.25},2030:{IRPJ:27.65,CSLL:28.24,CBS:32.35,IBS:11.76},2031:{IRPJ:26.11,CSLL:26.67,CBS:30.56,IBS:16.67},2032:{IRPJ:24.74,CSLL:25.26,CBS:28.95,IBS:21.05}}};
+  function yearShares(anexo,idx,ano){
+    const row=Object.fromEntries(columns[anexo].map((k,i)=>[k,tabelas[anexo].shares[idx][i]]));
+    if(ano<=2028)return row;
+    const local=anexo==='I'||anexo==='II'?'ICMS':'ISS', fraction=ano===2033?1:(ano-2028)/10;
+    row.CBS=futureCBS[anexo][idx];
+    row.IBS=Math.round(localShares[anexo][idx]*fraction*100)/100;
+    row[local]=Math.round((localShares[anexo][idx]-row.IBS)*100)/100;
+    return row;
+  }
   const cents=n=>Math.round((n+Number.EPSILON)*100)/100;
   function calcDAS(input){
     const d=input||{};
+    const ano=d.ano==null?2027:Number(d.ano);
+    if(!Number.isInteger(ano)||ano<2027||ano>2033)throw new Error('Selecione um ano de 2027 a 2033.');
+    if(d.receita===null||d.receita===undefined||String(d.receita).trim()==='')throw new Error('Informe a receita mensal.');
     const rbt=Number(d.rbt12), receita=Number(d.receita);
     if(!Number.isFinite(rbt)||rbt<=0||!Number.isFinite(receita)||receita<0)
       throw new Error('Informe RBT12 positiva e receita tributável mensal válida.');
@@ -96,28 +113,28 @@
     const das=cents(receita*aliquotaEfetiva);
     const reparticao={};
     let issLimitado=false;
-    if(idx===4 && spec.issCapShares && aliquotaEfetiva*spec.shares[idx][columns[anexo].indexOf('ISS')]/100>0.05){
+    const shares=yearShares(anexo,idx,ano), cap=issCaps[ano]/100;
+    const capTable=ano<=2028?spec.issCapShares:capShares[anexo]?.[ano];
+    if(idx===4 && capTable && aliquotaEfetiva*shares.ISS/100>cap){
       issLimitado=true;
-      reparticao.ISS=cents(receita*.05);
-      const restante=aliquotaEfetiva-.05;
-      for(const [tributo,pct] of Object.entries(spec.issCapShares))
-        reparticao[tributo]=cents(receita*restante*pct/100);
-    } else {
-      for(let i=0;i<columns[anexo].length;i++)
-        reparticao[columns[anexo][i]]=cents(das*spec.shares[idx][i]/100);
+      reparticao.ISS=cents(receita*cap);
+      const restante=aliquotaEfetiva-cap;
+      for(const [tributo,pct] of Object.entries(capTable))reparticao[tributo]=cents(receita*restante*pct/100);
+    }else{
+      for(const [tributo,pct] of Object.entries(shares))reparticao[tributo]=cents(das*pct/100);
     }
     const soma=Object.values(reparticao).reduce((a,b)=>a+b,0);
     reparticao.IRPJ=cents(reparticao.IRPJ+cents(das-soma)); // arredondamento residual
     const cbs=reparticao.CBS||0,ibs=reparticao.IBS||0;
     return {
-      ano:'2027-2028',anexo,faixa:idx+1,rbt12:rbt,receita,aliquotaEfetiva:aliquotaEfetiva*100,
+      ano,anexo,faixa:idx+1,rbt12:rbt,receita,aliquotaEfetiva:aliquotaEfetiva*100,
       dasTotal:das,partilha:reparticao,cbs,ibs,ibsCbs:cents(cbs+ibs),
       dasResidual:cents(das-cbs-ibs),creditRate:receita>0?(cbs+ibs)/receita*100:0,
       fatorR,issLimitado,cppForaDoDas:anexo==='IV',
       observacoes:[
         'Cálculo para receita homogênea, sem tributação segregada ou regimes especiais.',
         ...(anexo==='IV'?['A CPP patronal do Anexo IV é recolhida fora do DAS e NÃO foi calculada.']:[]),
-        ...(issLimitado?['Limite de ISS de 5% aplicado com repartição federal da 5ª faixa.']:[])
+        ...(issLimitado?['Limite de ISS de '+issCaps[ano]+'% aplicado com repartição da 5ª faixa.']:[])
       ]
     };
   }
@@ -137,5 +154,5 @@
       recolhimentoRegular:cents(cbsPagar+ibsPagar),saldoCbs,saldoIbs,
       saldoCredor:cents(saldoCbs+saldoIbs)};
   }
-  return Object.freeze({calcular:calcDAS,apurarRegular,versao:'2026-10-19-res190',limites:LIMITES});
+  return Object.freeze({calcular:calcDAS,apurarRegular,versao:'2026-12-03-res196',limites:LIMITES});
 });
