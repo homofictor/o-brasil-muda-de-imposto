@@ -27,9 +27,25 @@
           "value": "no-store, max-age=0"
         }
       ]
+    },
+    {
+      "source": "/artigos/espirito-santo-reforma-tributaria.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, max-age=0, must-revalidate"
+        }
+      ]
     }
   ],
   "git": {
     "deploymentEnabled": false
-  }
+  },
+  "redirects": [
+    {
+      "source": "/artigos/espirito-santo-reforma-tributaria-bandes-funses.html",
+      "destination": "/artigos/espirito-santo-reforma-tributaria.html",
+      "permanent": true
+    }
+  ]
 }
