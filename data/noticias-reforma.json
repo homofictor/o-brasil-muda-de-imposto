@@ -1,7 +1,40 @@
 {
-  "updated_at": "2026-10-20T08:14:06-03:00",
+  "updated_at": "2026-12-05",
   "criteria": "Seleção editorial de notícias relevantes sobre a Reforma Tributária do Consumo. Mudanças legais só são tratadas como regra vigente quando confirmadas por fonte oficial.",
   "items": [
+    {
+      "id": "cooperativas-opcao-2027-2026-12-03",
+      "date": "2026-12-03",
+      "title": "Cooperativas: opção pelo regime específico do IBS e da CBS até 15 de dezembro",
+      "summary": "A Receita Federal e o CGIBS informaram prazo excepcional até 15/12/2026 por decisão judicial, para opção com efeitos em 2027. A formalização e o envio da lista de associados devem ser concluídos até essa data.",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-e-comite-gestor-do-ibs-prorrogam-ate-15-de-dezembro-prazo-para-opcao-de-cooperativas-pelo-regime-especifico-do-ibs-e-da-cbs",
+      "source": "Receita Federal",
+      "type": "Fonte oficial",
+      "region": "Brasil",
+      "topic": "ibs-cbs"
+    },
+    {
+      "id": "regulamento-ibs-cbs-2026-12-02",
+      "date": "2026-12-02",
+      "title": "Regulamentos do IBS e da CBS recebem ajustes com efeitos escalonados",
+      "summary": "O Decreto nº 13.194/2026 e a Resolução CGIBS nº 23/2026 alteram regras operacionais e setoriais. A vigência geral começa na publicação, com exceções em 2027 e, para determinados dispositivos do IBS, em 2029.",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/mf-e-cgibs-aperfeicoam-regulamento-da-cbs-e-do-ibs-para-ampliar-seguranca-juridica-e-facilitar-implementacao-da-reforma-tributaria",
+      "source": "Receita Federal",
+      "type": "Fonte oficial",
+      "region": "Brasil",
+      "topic": "ibs-cbs"
+    },
+    {
+      "id": "pnct-2027-ato-9-2026-12-02",
+      "date": "2026-12-02",
+      "title": "PNCT 2027: boa-fé e conformidade nas obrigações acessórias do IBS e da CBS",
+      "summary": "O Ato Conjunto RFB/CGIBS nº 9 prevê ingresso automático e proteção condicionada para divergências interpretativas fundamentadas. Não é anistia geral nem dispensa de tributos; os efeitos alcançam 31/12/2027.",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/programa-de-conformidade-reconhece-boa-fe-do-contribuinte-na-transicao-da-reforma-tributaria",
+      "source": "Receita Federal",
+      "type": "Fonte oficial",
+      "region": "Brasil",
+      "topic": "ibs-cbs"
+    },
     {
       "id": "nfse-via-nt010-producao-2026-10-19",
       "date": "2026-10-19",
