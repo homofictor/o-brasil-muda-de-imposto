@@ -13,9 +13,9 @@
 </style>
 <link rel="stylesheet" href="/assets/brand-system.css?v=20261002-redesign1">
 <link rel="stylesheet" href="/assets/editorial-2026.css?v=20261112">
-<link rel="stylesheet" href="/assets/portal-unificado-2026.css?v=20261112-b"><link rel="stylesheet" href="/assets/design-system-2026.css?v=20261213-redesign2"><link rel="stylesheet" href="/assets/platform-2027.css?v=20261213-redesign2"></head>
-<body class="brmi-2026">
-<header class="top"><div class="wrap"><div class="brand">O BRASIL MUDA DE IMPOSTO</div><a href="/">Voltar ao site</a></div></header>
+<link rel="stylesheet" href="/assets/portal-unificado-2026.css?v=20261112-b"><link rel="stylesheet" href="/assets/platform-shell.css?v=20261213-shell1"></head>
+<body class="brmi-2026 brmi-shell"><header class="brmi-shell-header"><div class="brmi-shell-row"><a class="brmi-brand" href="/" aria-label="O Brasil Muda de Imposto, página inicial"><img src="/assets/brmi-icon.svg" width="38" height="38" alt=""><span class="brmi-brand-text"><strong>O Brasil Muda de Imposto</strong><small>Plataforma de decisão tributária</small></span></a><button class="brmi-menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="brmi-main-navigation"><span></span><span></span><span></span></button><nav class="brmi-main-nav" id="brmi-main-navigation" aria-label="Navegação principal"><a href="/plataforma-demo.html" data-match="/plataforma-demo.html">Demonstração</a><a href="/atualizacoes-reforma.html" data-match="/atualizacoes-reforma.html /noticias-reforma.html /radar">Radar</a><a href="/simulador/" data-match="/simulador /simples-decisao /diagnostico-caixa /motor-rt">Simuladores</a><a href="/biblioteca-academica.html" data-match="/biblioteca-academica.html /artigos">Biblioteca</a><a href="/confianca-e-piloto.html" data-match="/confianca-e-piloto.html">Confiança e piloto</a><a href="/cadastro.html" data-match="/cadastro.html /app">Entrar</a><a class="brmi-nav-cta" href="/simulador/guiado/">Simular minha empresa</a></nav></div></header>
+
 <section class="hero"><div class="wrap"><div class="eyebrow">Sua experiência melhora o projeto</div><h1>Conte o que funcionou e o que precisa melhorar.</h1><p>Testemunhos ajudam outros leitores. Críticas, sugestões e relatos de erro ajudam a tornar o site e o simulador mais claros, úteis e confiáveis. Como agradecimento, você receberá gratuitamente o Guia Prático da Reforma Tributária em PDF.</p></div></section>
 <main class="wrap shell">
 <form class="formcard" id="feedbackForm">
@@ -35,7 +35,7 @@
 <div class="help">Depois de enviar, aguarde nossa resposta com o PDF. Se o aplicativo de e-mail não abrir, copie a mensagem e envie para <a href="mailto:homofictor@hotmail.com">homofictor@hotmail.com</a>.</div>
 </form>
 </main>
-<footer><div class="wrap"><strong>O Brasil muda de imposto</strong><br>Wagner Rubim Rangel · Homo Fictor Edições Independentes</div></footer>
+<footer class="brmi-shell-footer"><div class="brmi-footer-row"><div><h2>O Brasil Muda de Imposto</h2><p>Plataforma de decisão sobre a reforma tributária para empresas e escritórios contábeis: monitorar a norma, simular cenários, decidir e registrar com fonte oficial.</p><p>Responsável técnico: Wagner Rubim Rangel.</p></div><nav aria-label="Plataforma"><h2>Plataforma</h2><ul><li><a href="/plataforma-demo.html">Demonstração</a></li><li><a href="/simulador/">Simuladores</a></li><li><a href="/confianca-e-piloto.html">Confiança e piloto</a></li><li><a href="/app/">Aplicativo</a></li></ul></nav><nav aria-label="Conteúdo e contato"><h2>Conteúdo</h2><ul><li><a href="/atualizacoes-reforma.html">Radar da reforma</a></li><li><a href="/noticias-reforma.html">Notícias</a></li><li><a href="/biblioteca-academica.html">Biblioteca</a></li><li><a href="/quem-somos.html">Quem somos</a></li><li><a href="/privacidade.html">Privacidade</a></li><li><a href="/feedback.html">Feedback</a></li></ul></nav></div><div class="brmi-footer-legal"><div class="brmi-footer-row"><p>© 2026 Wagner Rubim Rangel · Homo Fictor Edições Independentes</p><p>Conteúdo educativo. Simulações não substituem análise contábil ou jurídica.</p></div></div></footer>
 <script>
 const form=document.getElementById('feedbackForm');
 const statusBox=document.getElementById('status');
@@ -95,5 +95,5 @@ document.getElementById('copyBtn').addEventListener('click',async()=>{
 });
 </script>
 <script defer src="/assets/usage.js?v=20260922-metrics1"></script>
-</body>
+<script defer src="/assets/platform-shell.js?v=20261213-shell1"></script></body>
 </html>

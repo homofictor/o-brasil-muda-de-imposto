@@ -221,7 +221,7 @@ test('páginas usam news6 e service worker não serve diálogo antigo pelo camin
     assert.doesNotMatch(html, /20261213-news3/, file);
   }
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(sw, /brmi-pwa-20261213-redesign2/);
+  assert.match(sw, /brmi-pwa-20261213-shell1/);
   assert.match(sw, /NETWORK_FIRST_PATHS/);
   assert.match(sw, /news-dialog-2026\.js\?v=20261213-news6/);
   assert.doesNotMatch(sw, /caches\.match\(path\)\.then\(cached=>cached\|\|fetch\(req\)\)/);

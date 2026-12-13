@@ -9,7 +9,7 @@ test('confianca sem precos nem oferta nao aprovada, com noindex',()=>{
   assert.doesNotMatch(s,/R\$ ?(59|249|299|349)/);assert.doesNotMatch(s,/garantia de 30 dias|14 dias sem cartão/);
   assert.match(s,/noindex/);assert.match(s,/em definição/);assert.match(s,/desenho previsto/);
   assert.doesNotMatch(read('sitemap.xml'),/confianca-e-piloto|plataforma-demo/);
-  assert.match(read('sitemap.xml'),/noticias-reforma/);assert.match(read('index.html'),/Conhecer o piloto em formação/);
+  assert.match(read('sitemap.xml'),/noticias-reforma/);assert.match(s,/piloto em formação/);assert.match(read('index.html'),/Confiança e piloto/);
 });
 test('feedback reconhece piloto e plataforma sem avaliacao',()=>{
   const s=read('feedback.html');
