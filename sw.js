@@ -1,12 +1,12 @@
 /* Somente o shell público do aplicativo fica disponível offline.
    Dados de empresas, contas, APIs e simuladores não são armazenados pelo service worker. */
-const VERSION='brmi-pwa-20261213-news4';
+const VERSION='brmi-pwa-20261213-news5';
 const CORE=[
  '/app/','/app/index.html','/app/app.css','/app/app.js','/app/offline.html',
  '/manifest.webmanifest','/assets/brmi-icon.svg','/assets/brmi-app-192.png',
- '/assets/brmi-app-512.png','/assets/news-dialog-2026.js?v=20261213-news4',
- '/assets/noticias-editorial-2026.css?v=20261213-news4',
- '/assets/radar-home-2026.js?v=20261213-news4'
+ '/assets/brmi-app-512.png','/assets/news-dialog-2026.js?v=20261213-news5',
+ '/assets/noticias-editorial-2026.css?v=20261213-news5',
+ '/assets/radar-home-2026.js?v=20261213-news5'
 ];
 const CORE_URLS=new Set(CORE);
 const NETWORK_FIRST_PATHS=new Set([

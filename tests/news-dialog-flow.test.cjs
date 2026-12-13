@@ -43,7 +43,7 @@ class FakeElement {
   getClientRects() { return [{}]; }
 }
 
-function loadDialog() {
+function loadDialog(openImpl) {
   const documentListeners = new Map();
   const content = new FakeElement();
   const body = new FakeElement('body');
@@ -57,7 +57,20 @@ function loadDialog() {
     },
     removeEventListener() {}
   };
-  const window = {};
+  const openCalls = [];
+  const window = {
+    screen: {availWidth: 1600, availHeight: 1000},
+    innerWidth: 1440,
+    innerHeight: 900,
+    outerWidth: 1600,
+    outerHeight: 1000,
+    screenX: 100,
+    screenY: 50,
+    open(...args) {
+      openCalls.push(args);
+      return openImpl ? openImpl(...args) : null;
+    }
+  };
   const context = vm.createContext({
     window,
     document,
@@ -69,7 +82,7 @@ function loadDialog() {
   });
   const code = fs.readFileSync(path.join(__dirname, '..', 'assets', 'news-dialog-2026.js'), 'utf8');
   vm.runInContext(code, context);
-  return {window, document, body, content, documentListeners};
+  return {window, document, body, content, documentListeners, openCalls};
 }
 
 function clickEvent(previewKey) {
@@ -91,8 +104,16 @@ function clickEvent(previewKey) {
   };
 }
 
-test('clique na imagem do card abre resumo com imagem antes do texto e leitor em popup', () => {
-  const {window, body, content, documentListeners} = loadDialog();
+test('clique abre resumo com imagem e matéria original em popup real centralizado', () => {
+  let navigatedTo = '';
+  let focused = false;
+  const popup = {
+    closed: false,
+    opener: {},
+    location: {replace(url) { navigatedTo = url; }},
+    focus() { focused = true; }
+  };
+  const {window, body, content, documentListeners, openCalls} = loadDialog(() => popup);
   const item = {
     title: 'Matéria com imagem real',
     summary: 'Resumo factual da matéria para leitura dentro do portal.',
@@ -100,8 +121,8 @@ test('clique na imagem do card abre resumo com imagem antes do texto e leitor em
     source: 'Fonte Exemplo',
     topic: 'ibs-cbs',
     publishedAt: '2026-12-13T12:00:00-03:00',
-    url: 'https://example.com/materia',
-    resolvedUrl: 'https://example.com/materia',
+    url: 'https://example.com/url-curta',
+    resolvedUrl: 'https://example.com/materia-resolvida',
     imageUrl: 'https://example.com/imagem.jpg',
     imageAlt: 'Imagem principal',
     imageCredit: 'Imagem: Fonte Exemplo'
@@ -123,25 +144,56 @@ test('clique na imagem do card abre resumo com imagem antes do texto e leitor em
   assert.ok(summaryHtml.indexOf('rtNewsDialogTitle') < summaryHtml.indexOf('rt-news-dialog-photo'));
   assert.ok(summaryHtml.indexOf('rt-news-dialog-photo') < summaryHtml.indexOf('rt-news-summary-card'));
   assert.ok(summaryHtml.indexOf('rt-news-summary-card') < summaryHtml.indexOf('data-news-open-reader'));
-  assert.match(summaryHtml, /<button type="button" class="rt-news-dialog-original" data-news-open-reader>/);
-  assert.doesNotMatch(summaryHtml, /<a[^>]+class="rt-news-dialog-original"/);
+  assert.match(summaryHtml, /Abrir matéria original em popup/);
+  assert.doesNotMatch(summaryHtml, /<iframe|leitura incorporada|área.*branco/i);
 
   const layer = body.children[0];
   const layerClick = layer.listeners.get('click:bubble');
   assert.equal(typeof layerClick, 'function');
   layerClick({target: {closest: selector => selector === '[data-news-open-reader]' ? {} : null}});
-  assert.match(content.innerHTML, /rt-news-reader/);
-  assert.match(content.innerHTML, /<iframe[^>]+src="https:\/\/example\.com\/materia"/);
-  assert.match(content.innerHTML, /data-news-back-summary/);
-  assert.match(content.innerHTML, /Abrir em nova aba/);
 
-  layerClick({target: {closest: selector => selector === '[data-news-back-summary]' ? {} : null}});
+  assert.equal(openCalls.length, 1);
+  assert.equal(openCalls[0][0], 'about:blank');
+  assert.equal(openCalls[0][1], 'brmi-materia-original');
+  assert.match(openCalls[0][2], /popup=yes/);
+  assert.match(openCalls[0][2], /width=1180/);
+  assert.match(openCalls[0][2], /height=900/);
+  assert.match(openCalls[0][2], /left=310/);
+  assert.match(openCalls[0][2], /top=100/);
+  assert.match(openCalls[0][2], /toolbar=yes,location=yes,status=yes,menubar=no,scrollbars=yes,resizable=yes/);
+  assert.equal(popup.opener, null);
+  assert.equal(navigatedTo, 'https://example.com/materia-resolvida');
+  assert.equal(focused, true);
   assert.match(content.innerHTML, /rt-news-summary-card/);
   assert.match(content.innerHTML, /imagem\.jpg/);
+  assert.doesNotMatch(content.innerHTML, /<iframe|leitura incorporada|área.*branco/i);
 
   layerClick({target: {closest: selector => selector === '[data-news-dismiss]' ? {} : null}});
   assert.equal(layer.hidden, true);
   assert.equal(content.innerHTML, '');
+});
+
+test('popup bloqueado mantém resumo com imagem e oferece nova aba', () => {
+  const {window, body, content, documentListeners, openCalls} = loadDialog(() => null);
+  window.BRMINewsPreview.register('blocked', [{
+    title: 'Matéria com popup bloqueado',
+    summary: 'Resumo preservado quando o navegador bloqueia a janela.',
+    source: 'Fonte Exemplo',
+    topic: 'creditos',
+    date: '2026-12-13',
+    url: 'https://example.com/bloqueada',
+    imageUrl: 'https://example.com/bloqueada.jpg'
+  }]);
+  documentListeners.get('click:capture')(clickEvent('blocked:0'));
+  const layerClick = body.children[0].listeners.get('click:bubble');
+  layerClick({target: {closest: selector => selector === '[data-news-open-reader]' ? {} : null}});
+  assert.equal(openCalls.length, 1);
+  assert.match(content.innerHTML, /O navegador bloqueou a janela popup/);
+  assert.match(content.innerHTML, /Tentar abrir o popup novamente/);
+  assert.match(content.innerHTML, /href="https:\/\/example\.com\/bloqueada" target="_blank" rel="noopener noreferrer"/);
+  assert.match(content.innerHTML, /rt-news-summary-card/);
+  assert.match(content.innerHTML, /bloqueada\.jpg/);
+  assert.doesNotMatch(content.innerHTML, /<iframe|leitura incorporada|área.*branco/i);
 });
 
 test('item sem imagem usa capa editorial identificada no resumo', () => {
@@ -160,17 +212,17 @@ test('item sem imagem usa capa editorial identificada no resumo', () => {
   assert.match(content.innerHTML, /data-news-open-reader/);
 });
 
-test('páginas usam news4 e service worker não serve diálogo antigo pelo caminho', () => {
+test('páginas usam news5 e service worker não serve diálogo antigo pelo caminho', () => {
   const root = path.join(__dirname, '..');
   for (const file of ['index.html', 'noticias-reforma.html', 'atualizacoes-reforma.html', 'app/index.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
-    assert.match(html, /news-dialog-2026\.js\?v=20261213-news4/, file);
-    assert.match(html, /noticias-editorial-2026\.css\?v=20261213-news4/, file);
+    assert.match(html, /news-dialog-2026\.js\?v=20261213-news5/, file);
+    assert.match(html, /noticias-editorial-2026\.css\?v=20261213-news5/, file);
     assert.doesNotMatch(html, /20261213-news3/, file);
   }
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(sw, /brmi-pwa-20261213-news4/);
+  assert.match(sw, /brmi-pwa-20261213-news5/);
   assert.match(sw, /NETWORK_FIRST_PATHS/);
-  assert.match(sw, /news-dialog-2026\.js\?v=20261213-news4/);
+  assert.match(sw, /news-dialog-2026\.js\?v=20261213-news5/);
   assert.doesNotMatch(sw, /caches\.match\(path\)\.then\(cached=>cached\|\|fetch\(req\)\)/);
 });

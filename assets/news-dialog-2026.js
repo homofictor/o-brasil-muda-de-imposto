@@ -1,7 +1,7 @@
-/* Leitura editorial e matéria original em popup dentro do portal. */
+/* Leitura editorial no portal e matéria original em popup real do navegador. */
 (function(){
  'use strict';
- const records=new Map();let layer=null,lastFocus=null,currentItem=null,readerTimer=null;
+ const records=new Map();let layer=null,lastFocus=null,currentItem=null,popupBlocked=false;
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const safe=s=>{try{const u=new URL(String(s||''),location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(_){return ''}};
  const date=s=>{if(!s)return 'Data não informada';const d=new Date(s.includes('T')?s:s+'T12:00:00');return Number.isNaN(d.getTime())?'Data não informada':d.toLocaleDateString('pt-BR')};
@@ -42,8 +42,7 @@
   document.body.appendChild(layer);
   layer.addEventListener('click',e=>{
    if(e.target.closest('[data-news-dismiss]')){close();return;}
-   if(e.target.closest('[data-news-open-reader]')){openReader();return;}
-   if(e.target.closest('[data-news-back-summary]')){renderSummary();}
+   if(e.target.closest('[data-news-open-reader]')){openOriginalPopup();return;}
   });
   layer.addEventListener('error',e=>{
    const img=e.target;
@@ -56,58 +55,59 @@
   return layer;
  }
  function renderSummary(){
-  clearTimeout(readerTimer);
   const item=currentItem;if(!item)return;
-  const dialog=layer.querySelector('.rt-news-dialog');
-  dialog.classList.remove('is-reader');
   const kind=summaryKind(item);
   const title=esc(item.title||'Notícia da Reforma Tributária');
   const description=esc(item.summary&&String(item.summary).trim()?item.summary:fallback(item));
-  document.getElementById('rtNewsDialogContent').innerHTML='<div class="rt-news-dialog-body"><div class="rt-news-dialog-meta"><span>'+esc(kind.label)+'</span><span>'+esc(item.topicLabel||topic(item.topic))+'</span><span>'+esc(item.source||'Fonte original')+'</span><span>'+esc(date(item.publishedAt||item.date))+'</span></div><h2 id="rtNewsDialogTitle">'+title+'</h2>'+imageHtml(item)+'<section class="rt-news-summary-card" aria-label="Resumo da matéria"><span>Resumo</span><p id="rtNewsDialogDescription" class="rt-news-dialog-text">'+description+'</p></section><div class="rt-news-dialog-notice"><strong>Nota editorial</strong><p>'+esc(kind.note)+'</p></div><div class="rt-news-dialog-actions"><button type="button" class="rt-news-dialog-original" data-news-open-reader>Ler reportagem na fonte original</button><button type="button" data-news-dismiss class="rt-news-dialog-secondary">Voltar ao portal</button></div></div>';
+  const url=esc(safe(item.resolvedUrl||item.url));
+  const blocked=popupBlocked?'<div class="rt-news-popup-blocked" role="alert"><strong>O navegador bloqueou a janela popup.</strong><p>O resumo continua aberto nesta página. Permita popups para este site e tente novamente, ou abra a matéria em uma nova aba.</p><div class="rt-news-dialog-actions"><button type="button" class="rt-news-dialog-original" data-news-open-reader>Tentar abrir o popup novamente</button><a class="rt-news-dialog-secondary rt-news-popup-new-tab" href="'+url+'" target="_blank" rel="noopener noreferrer">Abrir matéria em nova aba ↗</a></div></div>':'';
+  document.getElementById('rtNewsDialogContent').innerHTML='<div class="rt-news-dialog-body"><div class="rt-news-dialog-meta"><span>'+esc(kind.label)+'</span><span>'+esc(item.topicLabel||topic(item.topic))+'</span><span>'+esc(item.source||'Fonte original')+'</span><span>'+esc(date(item.publishedAt||item.date))+'</span></div><h2 id="rtNewsDialogTitle">'+title+'</h2>'+imageHtml(item)+'<section class="rt-news-summary-card" aria-label="Resumo da matéria"><span>Resumo</span><p id="rtNewsDialogDescription" class="rt-news-dialog-text">'+description+'</p></section><div class="rt-news-dialog-notice"><strong>Nota editorial</strong><p>'+esc(kind.note)+'</p></div>'+blocked+'<div class="rt-news-dialog-actions"><button type="button" class="rt-news-dialog-original" data-news-open-reader>Abrir matéria original em popup</button><button type="button" data-news-dismiss class="rt-news-dialog-secondary">Voltar ao portal</button></div><p class="rt-news-popup-note">A matéria abre em uma janela sobre o portal. No celular, o navegador pode abrir uma nova aba, mantendo esta página preservada.</p></div>';
  }
- function openReader(){
+ function popupFeatures(){
+  const availWidth=Math.max(320,Number(window.screen?.availWidth)||Number(window.innerWidth)||1180);
+  const availHeight=Math.max(480,Number(window.screen?.availHeight)||Number(window.innerHeight)||900);
+  const width=Math.round(Math.min(1180,Math.max(360,availWidth*.92),availWidth));
+  const height=Math.round(Math.min(900,Math.max(520,availHeight*.92),availHeight));
+  const screenLeft=Number(window.screenX??window.screenLeft)||0;
+  const screenTop=Number(window.screenY??window.screenTop)||0;
+  const outerWidth=Math.max(width,Number(window.outerWidth)||availWidth);
+  const outerHeight=Math.max(height,Number(window.outerHeight)||availHeight);
+  const left=Math.round(screenLeft+Math.max(0,(outerWidth-width)/2));
+  const top=Math.round(screenTop+Math.max(0,(outerHeight-height)/2));
+  return 'popup=yes,width='+width+',height='+height+',left='+left+',top='+top+',toolbar=yes,location=yes,status=yes,menubar=no,scrollbars=yes,resizable=yes';
+ }
+ function showPopupBlocked(){
+  popupBlocked=true;
+  renderSummary();
+  const alert=layer?.querySelector('.rt-news-popup-blocked');
+  if(alert&&typeof alert.focus==='function'){alert.setAttribute?.('tabindex','-1');alert.focus();}
+ }
+ function openOriginalPopup(){
   const item=currentItem;if(!item)return;
   const url=safe(item.resolvedUrl||item.url);if(!url)return;
-  const dialog=layer.querySelector('.rt-news-dialog');
-  dialog.classList.add('is-reader');
-  dialog.scrollTop=0;
-  document.getElementById('rtNewsDialogContent').innerHTML=
-   '<div class="rt-news-reader">'+
-    '<div class="rt-news-reader-head"><button type="button" class="rt-news-reader-back" data-news-back-summary>← Voltar ao resumo</button>'+
-    '<div class="rt-news-reader-title"><strong id="rtNewsDialogTitle">'+esc(item.title||'Matéria original')+'</strong><span>'+esc(item.source||'Fonte original')+' · '+esc(date(item.publishedAt||item.date))+'</span></div>'+
-    '<a class="rt-news-reader-external" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Abrir em nova aba ↗</a></div>'+
-    '<p id="rtNewsDialogDescription" class="rt-news-reader-status" role="status">Carregando a matéria original dentro do portal. Alguns veículos bloqueiam a leitura incorporada por segurança ou paywall.</p>'+
-    '<div class="rt-news-reader-frame-wrap"><iframe class="rt-news-reader-frame" title="Matéria original de '+esc(item.source||'fonte externa')+'" src="'+esc(url)+'" sandbox="allow-scripts allow-same-origin" referrerpolicy="strict-origin-when-cross-origin" loading="eager"></iframe>'+
-    '<div class="rt-news-reader-fallback" hidden><strong>A fonte pode ter bloqueado a leitura incorporada.</strong><p>Se a área abaixo estiver em branco, o veículo não permitiu exibir a matéria dentro do portal. Você continua nesta página e pode voltar ao resumo ou abrir a fonte em nova aba.</p><div class="rt-news-dialog-actions"><button type="button" class="rt-news-dialog-secondary" data-news-back-summary>Voltar ao resumo</button><a class="rt-news-dialog-original" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Abrir fonte em nova aba ↗</a></div></div></div>'+
-   '</div>';
-  const frame=layer.querySelector('.rt-news-reader-frame');
-  const status=layer.querySelector('.rt-news-reader-status');
-  const fallbackBox=layer.querySelector('.rt-news-reader-fallback');
-  let loaded=false;
-  frame.addEventListener('load',()=>{
-   loaded=true;
-   status.textContent='Matéria solicitada à fonte original. Se a área estiver em branco ou pedir assinatura, o veículo bloqueou a leitura incorporada; use “Abrir em nova aba” ou volte ao resumo.';
-  });
-  clearTimeout(readerTimer);
-  readerTimer=setTimeout(()=>{
-   if(!loaded){
-    status.textContent='A fonte demorou a responder ou bloqueou a leitura incorporada. O resumo continua disponível neste popup.';
-    fallbackBox.hidden=false;
-   }
-  },8000);
-  const back=layer.querySelector('[data-news-back-summary]');
-  if(back)back.focus();
+  let popup=null;
+  try{
+   popup=window.open('about:blank','brmi-materia-original',popupFeatures());
+  }catch(_){popup=null;}
+  if(!popup||popup.closed){showPopupBlocked();return;}
+  try{popup.opener=null;}catch(_){}
+  try{
+   popup.location.replace(url);
+  }catch(_){
+   try{popup.location.href=url;}catch(__){showPopupBlocked();return;}
+  }
+  if(popupBlocked){popupBlocked=false;renderSummary();}
+  try{popup.focus();}catch(_){}
  }
  function open(item){
   const url=safe(item&& (item.resolvedUrl||item.url));if(!url)return;
-  ensure();currentItem=item;lastFocus=document.activeElement;
+  ensure();currentItem=item;popupBlocked=false;lastFocus=document.activeElement;
   renderSummary();
   layer.hidden=false;document.body.classList.add('rt-news-dialog-open');layer.querySelector('.rt-news-dialog-close').focus();
   document.addEventListener('keydown',handleKey);
  }
  function close(){
   if(!layer||layer.hidden)return;
-  clearTimeout(readerTimer);
   layer.hidden=true;document.body.classList.remove('rt-news-dialog-open');document.removeEventListener('keydown',handleKey);
   const content=document.getElementById('rtNewsDialogContent');if(content)content.innerHTML='';
   if(lastFocus&&typeof lastFocus.focus==='function'&&lastFocus.isConnected)lastFocus.focus();
@@ -115,7 +115,7 @@
  function handleKey(e){
   if(e.key==='Escape'){e.preventDefault();close();return}
   if(e.key!=='Tab'||!layer||layer.hidden)return;
-  const selectors='button:not(:disabled),a[href],iframe';
+  const selectors='button:not(:disabled),a[href]';
   const f=[...layer.querySelectorAll(selectors)].filter(el=>el.getClientRects().length&&!el.closest('[hidden]'));
   if(!f.length)return;
   if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus()}
