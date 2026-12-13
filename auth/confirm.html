@@ -26,7 +26,10 @@
   const status=document.getElementById('status'),back=document.getElementById('back');
   const params=new URLSearchParams(location.search);
   const rawNext=params.get('next')||'/360/';
-  const next=rawNext.startsWith('/')&&!rawNext.startsWith('//')&&!rawNext.includes('\\')?rawNext:'/360/';
+  let next='/360/';
+  try{const u=new URL(rawNext,location.origin);
+    if(u.origin===location.origin&&/^\/(360|empresa-360|bolsa-360|simulador|comunidade\.html|cadastro\.html)(\/|$)/.test(u.pathname))next=u.pathname+u.search+u.hash;
+  }catch(_){}
   try{
     const cfg=await fetch('/api/360-config',{headers:{Accept:'application/json'},cache:'no-store'}).then(r=>r.json());
     if(!cfg.configured)throw new Error('Autenticação não configurada.');

@@ -1,0 +1,16 @@
+# Internos que nao devem ir para o deployment (rotas publicas preservadas)
+tests/
+simulador/tests/
+simples-decisao/tests/
+docs/
+integrations/
+*.zip
+**/*.sql
+360/db/
+empresa-360/db/
+simulador/*.md
+simulador/v3/*.md
+bolsa-360/README.md
+empresa-360/README.md
+simples-decisao/README.md
+.github/

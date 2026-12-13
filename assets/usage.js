@@ -109,6 +109,8 @@
       send('feedback_email_prepared',{page:path});
     }
     if(e.target?.id!=='simulatorLeadForm')return;
+    if(e.target.dataset.ready==='1'||e.target.dataset.submitting==='1')return; // lead-capture.js e o dono do envio
+    e.target.dataset.submitting='1';
     e.preventDefault();
     const form=e.target;
     if(!form.reportValidity())return;

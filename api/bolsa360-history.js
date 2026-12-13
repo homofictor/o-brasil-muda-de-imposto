@@ -124,6 +124,7 @@ function point(rows,year){
 }
 
 module.exports=async function handler(req,res){
+  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'Método não permitido.'});}
   try{
     const raw=String(req.query?.cvms||'');
     const requested=[...new Set(raw.split(',').map(cvmCode).filter(x=>x&&x!=='0'))].slice(0,40);
@@ -155,6 +156,6 @@ module.exports=async function handler(req,res){
     });
   }catch(e){
     console.error('bolsa360-history',e);
-    return res.status(502).json({error:e.message||'Falha ao construir histórico da CVM.'});
+    return res.status(502).json({error:'Falha temporária ao consultar o histórico.'});
   }
 };

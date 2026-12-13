@@ -38,6 +38,8 @@ function cleanTitle(title,source){
 function safeExternalUrl(value){
   try{
     const url=new URL(String(value||"").trim());
+    if(url.username||url.password)return "";
+    if(url.port&&url.port!==(url.protocol==="https:"?"443":"80"))return "";
     return url.protocol==="https:"||url.protocol==="http:"?url.href:"";
   }catch(_){return "";}
 }
@@ -78,7 +80,15 @@ async function googleNews(query){
       signal:ctrl.signal
     });
     if(!r.ok) return [];
-    const xml=await r.text();
+    let xml="";const declared=Number(r.headers.get("content-length")||0);
+    if(declared>1048576){try{await r.body?.cancel()}catch(_){} return [];}
+    if(r.body&&typeof r.body.getReader==="function"){
+      const reader=r.body.getReader(),decoder=new TextDecoder();let received=0;
+      while(received<1048576){const{done,value}=await reader.read();if(done)break;
+        received+=value.byteLength;xml+=decoder.decode(value,{stream:true});
+        if(received>=1048576){try{await reader.cancel()}catch(_){} break;}}
+      xml+=decoder.decode();
+    }else{xml=(await r.text()).slice(0,1048576);}
     const blocks=xml.match(/<item>[\s\S]*?<\/item>/gi)||[];
     return blocks.slice(0,35).map(block=>{
       const source=stripHtml(tag(block,"source"))||"Fonte externa";
@@ -290,6 +300,7 @@ async function handler(req,res){
     ],
     items
   };
+  if(responseCache.size>=8)responseCache.delete(responseCache.keys().next().value);
   responseCache.set(requested,{body,expiresAt:Date.now()+10*60000});
   res.setHeader("Cache-Control","public, s-maxage=1800, stale-while-revalidate=21600");
   return res.status(200).json(body);

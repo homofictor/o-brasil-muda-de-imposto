@@ -5,6 +5,7 @@ function initLeadCapture(){
  skip?.addEventListener('click',()=>{form.hidden=true});
  form.addEventListener('submit',async e=>{
   e.preventDefault();e.stopPropagation();
+  if(form.dataset.submitting==='1')return;form.dataset.submitting='1';
   const email=document.getElementById('leadEmail')?.value.trim()||'',profile=document.getElementById('leadProfile')?.value||'',consent=document.getElementById('leadConsent')?.checked===true;
   if(!email||!profile||!consent){show('Preencha o e-mail, selecione seu perfil e confirme a autorização de contato.');return}
   const button=form.querySelector('button[type="submit"]');if(button)button.disabled=true;show('Enviando seu contato...');
@@ -17,7 +18,7 @@ function initLeadCapture(){
    show('Contato registrado. Obrigado por colaborar com o aperfeiçoamento do simulador.',true);
    form.querySelectorAll('input,select,button').forEach(el=>{if(el!==skip)el.disabled=true});
   }catch(err){show(err.message||'Falha temporária no envio. Tente novamente.')}
-  finally{if(button&&!form.querySelector('.leadStatus.ok'))button.disabled=false}
+  finally{form.dataset.submitting='';if(button&&!form.querySelector('.leadStatus.ok'))button.disabled=false}
  });
 }
 window.initLeadCapture=initLeadCapture;

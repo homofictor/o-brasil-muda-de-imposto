@@ -13,7 +13,7 @@
 </style>
 <link rel="stylesheet" href="/assets/brand-system.css?v=20261002-redesign1">
 <link rel="stylesheet" href="/assets/editorial-2026.css?v=20261112">
-<link rel="stylesheet" href="/assets/portal-unificado-2026.css?v=20261112-b"></head>
+<link rel="stylesheet" href="/assets/portal-unificado-2026.css?v=20261112-b"><link rel="stylesheet" href="/assets/design-system-2026.css?v=20261213-audit1"></head>
 <body class="brmi-2026">
 <header class="top"><div class="wrap"><div class="brand">O BRASIL MUDA DE IMPOSTO</div><a href="/">Voltar ao site</a></div></header>
 <section class="hero"><div class="wrap"><div class="eyebrow">Sua experiência melhora o projeto</div><h1>Conte o que funcionou e o que precisa melhorar.</h1><p>Testemunhos ajudam outros leitores. Críticas, sugestões e relatos de erro ajudam a tornar o site e o simulador mais claros, úteis e confiáveis. Como agradecimento, você receberá gratuitamente o Guia Prático da Reforma Tributária em PDF.</p></div></section>
@@ -21,17 +21,17 @@
 <form class="formcard" id="feedbackForm">
 <div class="reward"><strong>Brinde para colaboradores</strong>Após o recebimento de um feedback útil, enviaremos para seu e-mail o <b>Guia Prático da Reforma Tributária</b>, com 14 páginas, exemplos, linha do tempo e checklist de preparação.</div><div class="intro"><div><h2>Envie seu feedback</h2><p>Você pode se identificar ou enviar apenas a mensagem. Os campos marcados como opcionais podem ficar em branco.</p></div><div class="privacy"><strong>Como o envio funciona</strong>Nenhum dado de contato é transmitido automaticamente por esta página. Ao enviar, seu aplicativo de e-mail será aberto com a mensagem preparada para a Homo Fictor. Consulte também nossa <a href="/privacidade.html">política de privacidade</a>.</div></div>
 <div class="formgrid">
-<div class="field"><label for="tipo">Tipo de contribuição</label><select id="tipo" required><option value="">Selecione</option><option>Testemunho</option><option>Crítica</option><option>Sugestão</option><option>Relato de erro</option><option>Dúvida sobre o conteúdo</option></select></div>
-<div class="field"><label for="origem">Onde foi sua experiência?</label><select id="origem" required><option value="">Selecione</option><option value="Site do livro">Site do livro</option><option value="Simulador">Simulador</option><option value="Manual do simulador">Manual do simulador</option><option value="Conteúdo gratuito">Conteúdo gratuito</option><option value="Livro">Livro</option></select></div>
+<div class="field"><label for="tipo">Tipo de contribuição</label><select id="tipo" required><option value="">Selecione</option><option>Testemunho</option><option>Crítica</option><option>Sugestão</option><option>Relato de erro</option><option>Dúvida sobre o conteúdo</option><option value="Interesse no piloto">Interesse no piloto</option><option value="Interesse na plataforma">Interesse na plataforma</option></select></div>
+<div class="field"><label for="origem">Onde foi sua experiência?</label><select id="origem" required><option value="">Selecione</option><option value="Site do livro">Site do livro</option><option value="Simulador">Simulador</option><option value="Manual do simulador">Manual do simulador</option><option value="Conteúdo gratuito">Conteúdo gratuito</option><option value="Livro">Livro</option><option value="Piloto em formação">Piloto em formação</option><option value="Plataforma">Plataforma</option></select></div>
 <div class="field"><label for="nome">Nome <span class="optional">opcional</span></label><input id="nome" autocomplete="name" maxlength="100"></div>
 <div class="field"><label for="empresa">Profissão ou empresa <span class="optional">opcional</span></label><input id="empresa" autocomplete="organization" maxlength="120"></div>
 <div class="field"><label for="email">E-mail para receber o guia</label><input id="email" type="email" autocomplete="email" maxlength="160" required></div>
-<div class="field"><label>Sua avaliação <span class="optional">opcional</span></label><div class="rating" aria-label="Avaliação de um a cinco"><input type="radio" name="nota" id="n1" value="1"><label for="n1">1</label><input type="radio" name="nota" id="n2" value="2"><label for="n2">2</label><input type="radio" name="nota" id="n3" value="3"><label for="n3">3</label><input type="radio" name="nota" id="n4" value="4"><label for="n4">4</label><input type="radio" name="nota" id="n5" value="5"><label for="n5">5</label></div></div>
+<div class="field" id="ratingField"><label>Sua avaliação <span class="optional">opcional</span></label><div class="rating" aria-label="Avaliação de um a cinco"><input type="radio" name="nota" id="n1" value="1"><label for="n1">1</label><input type="radio" name="nota" id="n2" value="2"><label for="n2">2</label><input type="radio" name="nota" id="n3" value="3"><label for="n3">3</label><input type="radio" name="nota" id="n4" value="4"><label for="n4">4</label><input type="radio" name="nota" id="n5" value="5"><label for="n5">5</label></div></div>
 <div class="field full"><label for="mensagem">Mensagem</label><textarea id="mensagem" required maxlength="4000" placeholder="Conte sua experiência, diga o que ajudou ou descreva o que poderia ser melhorado. Se encontrou um erro, informe o que estava fazendo quando ele apareceu."></textarea></div>
 <div class="field full checks"><label class="check"><input type="checkbox" id="publicacao"><span>Autorizo a publicação deste relato no site e em materiais de divulgação. Antes da publicação, dados de contato serão removidos.</span></label><label class="check"><input type="checkbox" id="anonimo"><span>Se o relato for publicado, prefiro que apareça como anônimo.</span></label></div>
 </div>
 <div class="actions"><button class="btn primary" type="submit">Preparar e enviar por e-mail</button><button class="btn secondary" type="button" id="copyBtn">Copiar mensagem</button></div>
-<div class="status" id="status" role="status"></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="help">Depois de enviar, aguarde nossa resposta com o PDF. Se o aplicativo de e-mail não abrir, copie a mensagem e envie para <a href="mailto:homofictor@hotmail.com">homofictor@hotmail.com</a>.</div>
 </form>
 </main>
@@ -41,7 +41,18 @@ const form=document.getElementById('feedbackForm');
 const statusBox=document.getElementById('status');
 const params=new URLSearchParams(location.search);
 const origemParam=(params.get('origem')||'').toLowerCase();
-if(origemParam.includes('simulador'))document.getElementById('origem').value='Simulador';
+const interesse=origemParam==='piloto'||origemParam==='plataforma';
+if(interesse){
+ document.getElementById('tipo').value=origemParam==='piloto'?'Interesse no piloto':'Interesse na plataforma';
+ document.getElementById('origem').value=origemParam==='piloto'?'Piloto em formação':'Plataforma';
+ document.getElementById('ratingField').hidden=true;
+ document.querySelector('.intro h2').textContent=origemParam==='piloto'?'Interesse no piloto em formação':'Interesse na plataforma';
+ document.querySelector('.intro p').textContent='Conte seu perfil e o que você espera acompanhar. Não envie dados de clientes nesta primeira mensagem. Preço e condições comerciais ainda estão em definição; manifestar interesse não gera cobrança.';
+ document.getElementById('mensagem').placeholder='Descreva seu escritório ou empresa, o tamanho aproximado da carteira e a decisão que você precisa acompanhar. Sem dados de clientes.';
+ document.querySelector('.reward').hidden=true;
+ document.title='Interesse no piloto | O Brasil muda de imposto';
+}
+else if(origemParam.includes('simulador'))document.getElementById('origem').value='Simulador';
 else if(origemParam.includes('manual'))document.getElementById('origem').value='Manual do simulador';
 else if(origemParam.includes('conteudo'))document.getElementById('origem').value='Conteúdo gratuito';
 else if(origemParam.includes('site'))document.getElementById('origem').value='Site do livro';
@@ -51,13 +62,13 @@ function buildMessage(){
  const nome=document.getElementById('nome').value.trim()||'Não informado';
  const empresa=document.getElementById('empresa').value.trim()||'Não informado';
  const email=document.getElementById('email').value.trim();
- const nota=document.querySelector('input[name="nota"]:checked')?.value||'Não informada';
+ const nota=interesse?'Não se aplica':(document.querySelector('input[name="nota"]:checked')?.value||'Não informada');
  const mensagem=document.getElementById('mensagem').value.trim();
  const publicacao=document.getElementById('publicacao').checked?'Sim':'Não';
  const anonimo=document.getElementById('anonimo').checked?'Sim':'Não';
  return {tipo,origem,mensagem,texto:[
   'FEEDBACK DO SITE O BRASIL MUDA DE IMPOSTO','',
-  'Tipo: '+tipo,'Origem: '+origem,'Avaliação: '+nota+' de 5',
+  'Tipo: '+tipo,'Origem: '+origem,(interesse?'Avaliação: não se aplica':'Avaliação: '+nota+' de 5'),
   'Nome: '+nome,'Profissão ou empresa: '+empresa,'E-mail para resposta: '+email,'',
   'Mensagem:','',mensagem,'',
   'Autoriza publicação: '+publicacao,'Prefere publicação anônima: '+anonimo,

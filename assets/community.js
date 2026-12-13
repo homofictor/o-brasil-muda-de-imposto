@@ -134,8 +134,8 @@
     alert(error?"Não foi possível registrar o reporte.":"Reporte registrado para revisão.");
   }
   document.querySelectorAll(".filters [data-category]").forEach(b=>b.addEventListener("click",()=>{
-    document.querySelectorAll(".filters [data-category]").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");currentCategory=b.dataset.category;renderTopics();
+    document.querySelectorAll(".filters [data-category]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});
+    b.classList.add("active");b.setAttribute("aria-pressed","true");currentCategory=b.dataset.category;renderTopics();
   }));
   $("topicSearch").addEventListener("input",e=>{currentSearch=e.target.value||"";renderTopics()});
   $("topicSort").addEventListener("change",e=>{currentSort=e.target.value||"activity";renderTopics()});

@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/assets/editorial-2026.css?v=20261112">
 <link rel="stylesheet" href="/assets/portal-unificado-2026.css?v=20261112-b"><link rel="stylesheet" href="/assets/marca-2026.css?v=20261112"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/brmi-app-192.png">
-</head>
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Comunidade da Reforma Tributária | O Brasil muda de imposto"><meta property="og:description" content="Discussão técnica sobre IBS, CBS, Simples Nacional, split payment, créditos e capital de giro."><meta property="og:url" content="https://www.obrasilmudadeimposto.com.br/comunidade.html"><meta property="og:image" content="https://www.obrasilmudadeimposto.com.br/assets/book-mockup.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Comunidade da Reforma Tributária | O Brasil muda de imposto"><meta name="twitter:description" content="Discussão técnica sobre IBS, CBS, Simples Nacional, split payment, créditos e capital de giro."><meta name="twitter:image" content="https://www.obrasilmudadeimposto.com.br/assets/book-mockup.webp"><link rel="stylesheet" href="/assets/design-system-2026.css?v=20261213-audit1"></head>
 <body class="brmi-2026">
 <header class="top">
   <div class="wrap">
@@ -45,18 +45,18 @@
           <div class="eyebrow">Discussões</div>
           <h2>Discussões recentes</h2>
         </div>
-        <div class="filters" aria-label="Filtrar por tema">
-          <button class="filter active" type="button" data-category="todos">Todos</button>
-          <button class="filter" type="button" data-category="ibs-cbs">IBS e CBS</button>
-          <button class="filter" type="button" data-category="simples">Simples</button>
-          <button class="filter" type="button" data-category="split-payment">Split payment</button>
-          <button class="filter" type="button" data-category="credito">Créditos</button>
-          <button class="filter" type="button" data-category="capital-de-giro">Capital de giro</button>
-          <button class="filter" type="button" data-category="setorial">Setorial</button>
+        <div class="filters" role="group" aria-label="Filtrar discussões por tema">
+          <button class="filter active" type="button" data-category="todos" aria-pressed="true">Todos</button>
+          <button class="filter" type="button" data-category="ibs-cbs" aria-pressed="false">IBS e CBS</button>
+          <button class="filter" type="button" data-category="simples" aria-pressed="false">Simples</button>
+          <button class="filter" type="button" data-category="split-payment" aria-pressed="false">Split payment</button>
+          <button class="filter" type="button" data-category="credito" aria-pressed="false">Créditos</button>
+          <button class="filter" type="button" data-category="capital-de-giro" aria-pressed="false">Capital de giro</button>
+          <button class="filter" type="button" data-category="setorial" aria-pressed="false">Setorial</button>
         </div>
       </div>
       <div class="community-tools">
-        <input id="topicSearch" type="search" placeholder="Pesquisar discussões, temas ou participantes">
+        <label for="topicSearch">Buscar discussões</label><input id="topicSearch" type="search" aria-label="Buscar discussões, temas ou participantes" placeholder="Pesquisar discussões, temas ou participantes">
         <select id="topicSort" aria-label="Ordenar discussões">
           <option value="activity">Atividade recente</option>
           <option value="recent">Publicação mais recente</option>
@@ -64,7 +64,7 @@
         </select>
       </div>
       <div id="topics" class="topic-list"><div class="empty">Carregando discussões...</div></div>
-      <p id="communityStatus" class="status"></p>
+      <p id="communityStatus" class="status" role="status" aria-live="polite"></p>
     </section>
 
     <aside class="side">

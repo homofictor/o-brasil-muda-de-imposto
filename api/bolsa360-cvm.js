@@ -359,6 +359,7 @@ async function analystConsensusMap(tickers){
 }
 
 module.exports=async function handler(req,res){
+  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'Método não permitido.'});}
   try{
     const [stocks,cadBuf]=await Promise.all([
       marketUniverse(160),fetchBuffer(CVM_CAD_URL)
@@ -404,6 +405,6 @@ module.exports=async function handler(req,res){
     });
   }catch(e){
     console.error('bolsa360-cvm',e);
-    return res.status(502).json({error:e.message||'Falha ao construir base fundamentalista CVM.'});
+    return res.status(502).json({error:'Falha temporária ao consultar a base fundamentalista.'});
   }
 };

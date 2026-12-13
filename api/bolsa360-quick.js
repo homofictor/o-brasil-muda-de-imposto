@@ -3,7 +3,7 @@ const INTERVAL='1d';
 
 function n(v){const x=Number(v);return Number.isFinite(x)?x:null}
 async function json(url,headers={}){
-  const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 Bolsa360/1.1',...headers}});
+  const r=await fetch(url,{signal:AbortSignal.timeout(8000),headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 Bolsa360/1.1',...headers}});
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
 }
@@ -79,6 +79,6 @@ module.exports=async function handler(req,res){
       interval:INTERVAL
     });
   }catch(err){
-    return res.status(502).json({error:'Não foi possível carregar a consulta rápida.',detail:err.message});
+    return res.status(502).json({error:'Não foi possível carregar a consulta rápida.'});
   }
 };

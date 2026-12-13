@@ -23,24 +23,24 @@
 <link rel="stylesheet" href="/assets/noticias-editorial-2026.css?v=20261213-news5">
 <link rel="stylesheet" href="/assets/marca-2026.css?v=20261112"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/brmi-app-192.png">
-</head>
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Notícias da Reforma Tributária | O Brasil muda de imposto"><meta property="og:description" content="Radar de notícias com seleção de fontes oficiais e imprensa. Notícia não é norma."><meta property="og:url" content="https://www.obrasilmudadeimposto.com.br/noticias-reforma.html"><meta property="og:image" content="https://www.obrasilmudadeimposto.com.br/assets/book-mockup.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Notícias da Reforma Tributária | O Brasil muda de imposto"><meta name="twitter:description" content="Radar de notícias com seleção de fontes oficiais e imprensa. Notícia não é norma."><meta name="twitter:image" content="https://www.obrasilmudadeimposto.com.br/assets/book-mockup.webp"><link rel="stylesheet" href="/assets/design-system-2026.css?v=20261213-audit1"></head>
 <body class="brmi-2026">
-<header class="top"><div class="wrap"><a class="brand brmi-site-brand" href="/"><img src="/assets/brmi-logo-header.svg" alt="O Brasil Muda de Imposto" width="396" height="80"></a><nav class="brmi-header-links" aria-label="Navegação"><a href="/atualizacoes-reforma.html">Atualizações</a><a href="/cadastro.html">Entrar / Cadastro</a><a class="back" href="/">Início</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="brand brmi-site-brand" href="/"><img src="/assets/brmi-logo-header.svg" alt="O Brasil Muda de Imposto" width="396" height="80"></a><nav class="brmi-header-links" aria-label="Navegação"><a href="/noticias-reforma.html" aria-current="page">Notícias</a><a href="/atualizacoes-reforma.html">Atualizações</a><a href="/confianca-e-piloto.html">Confiança</a><a href="/privacidade.html">Privacidade</a><a href="/cadastro.html">Entrar / Cadastro</a><a class="back" href="/">Início</a></nav></div></header>
 <section class="news-hero"><div class="wrap"><div class="eyebrow">Informação e contexto · Atualização automática</div><h1>Notícias e análises da Reforma Tributária.</h1><p>Seleção de informações relevantes sobre a Reforma Tributária do Consumo em fontes oficiais e veículos jornalísticos. O foco é impacto prático para empresas, profissionais e gestores.</p><div class="news-note"><strong>Notícia não é norma.</strong> Quando uma matéria tratar de mudança legal, prazo, obrigação ou alíquota, a seção de Atualizações continua sendo a referência para distinguir regra vigente de anúncio, interpretação ou debate.</div></div></section>
 <main class="news-main"><div class="wrap"><div class="rt-news-head"><h2>Destaques do noticiário</h2><a href="/atualizacoes-reforma.html">Acompanhar mudanças normativas</a></div><div class="news-home-grid" id="newsHomeGrid"><div class="news-empty">Carregando destaques...</div></div><p id="newsHomeChecked" class="news-note-date">Matérias selecionadas automaticamente.</p>
 <div class="news-toolbar"><div><div class="eyebrow">Feed automático</div><h2 class="display">Noticiário selecionado por relevância</h2></div><span class="news-updated" id="newsUpdated">Carregando atualização...</span></div>
 <div class="news-controls">
-  <input class="news-search" id="newsSearch" type="search" placeholder="Pesquisar por tema, fonte ou palavra-chave">
-  <div class="news-filters" id="newsFilters">
-    <button class="news-filter active" type="button" data-news-filter="todos">Todas</button>
-    <button class="news-filter" type="button" data-news-filter="oficiais">Fontes oficiais</button>
-    <button class="news-filter" type="button" data-news-filter="ibs-cbs">IBS e CBS</button>
-    <button class="news-filter" type="button" data-news-filter="simples">Simples</button>
-    <button class="news-filter" type="button" data-news-filter="split-payment">Split payment</button>
-    <button class="news-filter" type="button" data-news-filter="setorial">Setorial e regional</button>
+  <label for="newsSearch">Buscar notícias</label><input class="news-search" id="newsSearch" type="search" aria-label="Buscar notícias por tema, fonte ou palavra-chave" placeholder="Pesquisar por tema, fonte ou palavra-chave">
+  <div class="news-filters" id="newsFilters" role="group" aria-label="Filtrar notícias">
+    <button class="news-filter active" type="button" data-news-filter="todos" aria-pressed="true">Todas</button>
+    <button class="news-filter" type="button" data-news-filter="oficiais" aria-pressed="false">Fontes oficiais</button>
+    <button class="news-filter" type="button" data-news-filter="ibs-cbs" aria-pressed="false">IBS e CBS</button>
+    <button class="news-filter" type="button" data-news-filter="simples" aria-pressed="false">Simples</button>
+    <button class="news-filter" type="button" data-news-filter="split-payment" aria-pressed="false">Split payment</button>
+    <button class="news-filter" type="button" data-news-filter="setorial" aria-pressed="false">Setorial e regional</button>
   </div>
 </div>
-<p class="news-count" id="newsCount"></p>
+<p class="news-count" id="newsCount" role="status" aria-live="polite"></p>
 <div class="news-grid" id="newsGrid"><div class="news-empty">Carregando notícias...</div></div>
 <section class="news-method"><h2>Critérios de seleção, fontes e resumos</h2><p>Priorizamos Receita Federal, Comitê Gestor do IBS, Planalto, Congresso, TCU e órgãos públicos. Também incluímos matérias jornalísticas quando trazem contexto empresarial, regional ou setorial relevante. O sistema busca reduzir conteúdo duplicado e irrelevante. Quando a fonte permite, o resumo é extrativo e usa somente trechos da matéria original. Se houver bloqueio ou paywall, o portal identifica a leitura como feita pelo título e não afirma fatos além da manchete. Quando disponíveis, as imagens são carregadas diretamente do endereço público da fonte, com crédito; sem imagem confiável, o portal usa capa editorial própria por tema.</p></section>
 </div></main>
@@ -112,8 +112,8 @@
   search.addEventListener('input',render);
   filters.addEventListener('click',e=>{
     const b=e.target.closest('[data-news-filter]');if(!b)return;
-    filters.querySelectorAll('[data-news-filter]').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');active=b.dataset.newsFilter;render();
+    filters.querySelectorAll('[data-news-filter]').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});
+    b.classList.add('active');b.setAttribute('aria-pressed','true');active=b.dataset.newsFilter;render();
   });
 })();
 </script>

@@ -1,0 +1,28 @@
+/* Camada leve de design system 2026: consistencia, acessibilidade e confianca.
+   Nao substitui os estilos de cada ferramenta; corrige foco, contraste, alvos,
+   chips de status e impressao de forma uniforme. */
+:root{--ds-ink:#12263d;--ds-muted:#3f556e;--ds-line:#c3d0dd;--ds-focus:#b45309;--ds-blue:#174a7c;--ds-soft:#eef4f9;--ds-warn-bg:#fff4d6;--ds-warn:#6b4a00}
+html{scroll-padding-top:96px}
+body{font-size:16px}
+:where(a,button,input,select,textarea,[tabindex],summary):focus-visible{outline:3px solid var(--ds-focus)!important;outline-offset:3px!important;border-radius:4px}
+:where(button,input,select,textarea){min-height:44px}
+:where(nav a,.btn,.button,.filter,.news-filter,.chip){min-height:44px;display:inline-flex;align-items:center}
+[aria-current="page"]{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;font-weight:800}
+.brmi-trust{max-width:1160px;margin:18px auto;padding:14px 18px;background:var(--ds-soft);border:1px solid var(--ds-line);border-left:5px solid var(--ds-blue);border-radius:12px;color:var(--ds-ink);font-size:14px;line-height:1.55}
+.brmi-trust p{margin:6px 0 0;color:var(--ds-muted)}
+.brmi-trust .brmi-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.brmi-chip{display:inline-flex;align-items:center;min-height:28px;padding:3px 10px;border:1px solid var(--ds-line);border-radius:999px;background:#fff;color:var(--ds-ink);font-size:12px;font-weight:700}
+.brmi-chip.warn{background:var(--ds-warn-bg);color:var(--ds-warn);border-color:#e3c878}
+.brmi-chip a{color:var(--ds-blue)}
+/* contraste: nota, topico, contagem e filtros das noticias/comunidade */
+.news-topic,.news-count,.news-filter{color:#33475e!important}
+.news-filter{font-size:12px!important;padding:10px 12px!important}
+.news-search{height:48px!important;font-size:16px!important}
+.news-grid{min-height:320px}
+.acervo-list{min-height:320px}
+.topic-list{min-height:240px}
+.rating label{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+::placeholder{color:#52657a;opacity:1}
+@media (max-width:700px){.brmi-trust{margin:12px;padding:12px 14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{header,nav,footer,.top,.topbar,.site-header{display:none!important}body{background:#fff!important;color:#000!important}.brmi-trust{border:1px solid #666;background:#fff}a{color:#000!important;text-decoration:underline}}

@@ -8,13 +8,15 @@ function doGet(){
 
 function doPost(e){
   try{
-    const body=JSON.parse(e.postData?.contents||'{}');
-    const clean=(v,max)=>String(v??'').trim().slice(0,max);
+    const raw=e.postData?.contents||'{}';if(raw.length>4096)return json_({ok:false,error:'Payload muito grande'});
+    const body=JSON.parse(raw);
+    const clean=(v,max)=>{let t=String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);return /^[=+\-@|%]/.test(t)?"'"+t:t};
     const email=clean(body.email,160);
     const profile=clean(body.profile,80);
 
     if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json_({ok:false,error:'E-mail inválido'});
-    if(!profile)return json_({ok:false,error:'Perfil ausente'});
+    const PROFILES=['Empresário ou gestor','Contador','Consultor','Advogado','Administrador ou economista','Outro'];
+    if(PROFILES.indexOf(profile)<0)return json_({ok:false,error:'Perfil inválido'});
     if(body.consent!==true)return json_({ok:false,error:'Consentimento ausente'});
 
     const ss=SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -37,7 +39,7 @@ function doPost(e){
     refreshDashboard_(ss);
     return json_({ok:true});
   }catch(err){
-    return json_({ok:false,error:String(err&&err.message||err)});
+    return json_({ok:false,error:'Falha temporária ao registrar o contato.'});
   }
 }
 

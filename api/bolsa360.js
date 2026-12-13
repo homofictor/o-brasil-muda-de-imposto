@@ -130,6 +130,7 @@ function merge(stock,stats={},fin={}){
 }
 
 module.exports=async function handler(req,res){
+  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'Método não permitido.'});}
   const op=String(req.query?.op||'universe');
 
   try{
@@ -169,6 +170,6 @@ module.exports=async function handler(req,res){
 
     return res.status(400).json({error:'Operação inválida.'});
   }catch(e){
-    return res.status(e.status||502).json({error:e.message||'Falha ao consultar dados de mercado.'});
+    return res.status(502).json({error:'Falha temporária ao consultar dados de mercado.'});
   }
 };

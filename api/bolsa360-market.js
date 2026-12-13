@@ -3,7 +3,7 @@ const BLUE_CHIPS=['PETR4','VALE3','ITUB4','BBAS3','BBDC4','WEGE3','ELET3','B3SA3
 function n(v){const x=Number(v);return Number.isFinite(x)?x:null}
 function pctChange(now,prev){return now!==null&&prev!==null&&prev!==0?(now/prev-1)*100:null}
 async function json(url,headers={}){
-  const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'Bolsa360-HomoFictor/1.0',...headers}});
+  const r=await fetch(url,{signal:AbortSignal.timeout(8000),headers:{Accept:'application/json','User-Agent':'Bolsa360-HomoFictor/1.0',...headers}});
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
 }
@@ -75,6 +75,6 @@ module.exports=async function handler(req,res){
     const indicators=[ibov,ifix,usd,selic,blue,breadth].filter(Boolean);
     return res.status(200).json({requestedAt:new Date().toISOString(),indicators,stocks,sources:['brapi','Banco Central do Brasil','cálculos Bolsa 360']});
   }catch(err){
-    return res.status(502).json({error:'Não foi possível montar a faixa de mercado.',detail:err.message});
+    return res.status(502).json({error:'Não foi possível montar a faixa de mercado.'});
   }
 };
