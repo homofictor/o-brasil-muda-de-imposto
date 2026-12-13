@@ -30,8 +30,10 @@
  }
  function imageHtml(item){
   const cover=covers[item.topic]||covers.geral;
-  const image=safe(item.imageUrl)||safe(cover);
-  return '<figure class="rt-news-dialog-photo"><img src="'+esc(image)+'" data-news-cover="'+esc(cover)+'" alt="'+esc(item.imageAlt||('Imagem da matéria: '+(item.title||'')))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="1200" height="675">'+(item.imageCredit?'<figcaption>'+esc(item.imageCredit)+'</figcaption>':'')+'</figure>';
+  const sourceImage=safe(item.imageUrl);
+  const image=sourceImage||safe(cover);
+  const credit=item.imageCredit||(sourceImage?'Imagem: '+(item.source||'fonte original'):'Capa editorial do portal');
+  return '<figure class="rt-news-dialog-photo"><img src="'+esc(image)+'" data-news-cover="'+esc(cover)+'" data-news-cover-credit="Capa editorial do portal" alt="'+esc(item.imageAlt||('Imagem da matéria: '+(item.title||'')))+'" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" width="1200" height="675"><figcaption>'+esc(credit)+'</figcaption></figure>';
  }
  function ensure(){
   if(layer)return layer;
@@ -45,7 +47,11 @@
   });
   layer.addEventListener('error',e=>{
    const img=e.target;
-   if(img&&img.tagName==='IMG'&&img.dataset.newsCover&&img.src!==new URL(img.dataset.newsCover,location.href).href)img.src=img.dataset.newsCover;
+   if(img&&img.tagName==='IMG'&&img.dataset.newsCover&&img.src!==new URL(img.dataset.newsCover,location.href).href){
+    img.src=img.dataset.newsCover;
+    const caption=img.closest('figure')?.querySelector('figcaption');
+    if(caption)caption.textContent=img.dataset.newsCoverCredit||'Capa editorial do portal';
+   }
   },true);
   return layer;
  }
@@ -57,7 +63,7 @@
   const kind=summaryKind(item);
   const title=esc(item.title||'Notícia da Reforma Tributária');
   const description=esc(item.summary&&String(item.summary).trim()?item.summary:fallback(item));
-  document.getElementById('rtNewsDialogContent').innerHTML='<div class="rt-news-dialog-body">'+imageHtml(item)+'<div class="rt-news-dialog-meta"><span>'+esc(kind.label)+'</span><span>'+esc(item.topicLabel||topic(item.topic))+'</span><span>'+esc(item.source||'Fonte original')+'</span><span>'+esc(date(item.publishedAt||item.date))+'</span></div><h2 id="rtNewsDialogTitle">'+title+'</h2><p id="rtNewsDialogDescription" class="rt-news-dialog-text">'+description+'</p><div class="rt-news-dialog-notice"><strong>Nota editorial</strong><p>'+esc(kind.note)+'</p></div><div class="rt-news-dialog-actions"><button type="button" class="rt-news-dialog-original" data-news-open-reader>Ler reportagem na fonte original</button><button type="button" data-news-dismiss class="rt-news-dialog-secondary">Voltar ao portal</button></div></div>';
+  document.getElementById('rtNewsDialogContent').innerHTML='<div class="rt-news-dialog-body"><div class="rt-news-dialog-meta"><span>'+esc(kind.label)+'</span><span>'+esc(item.topicLabel||topic(item.topic))+'</span><span>'+esc(item.source||'Fonte original')+'</span><span>'+esc(date(item.publishedAt||item.date))+'</span></div><h2 id="rtNewsDialogTitle">'+title+'</h2>'+imageHtml(item)+'<section class="rt-news-summary-card" aria-label="Resumo da matéria"><span>Resumo</span><p id="rtNewsDialogDescription" class="rt-news-dialog-text">'+description+'</p></section><div class="rt-news-dialog-notice"><strong>Nota editorial</strong><p>'+esc(kind.note)+'</p></div><div class="rt-news-dialog-actions"><button type="button" class="rt-news-dialog-original" data-news-open-reader>Ler reportagem na fonte original</button><button type="button" data-news-dismiss class="rt-news-dialog-secondary">Voltar ao portal</button></div></div>';
  }
  function openReader(){
   const item=currentItem;if(!item)return;
@@ -116,9 +122,11 @@
   else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}
  }
  document.addEventListener('click',e=>{
-  const link=e.target.closest('[data-news-preview]');if(!link)return;
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const target=e.target&&e.target.nodeType===1?e.target:e.target?.parentElement;
+  const link=target?.closest?.('[data-news-preview]');if(!link)return;
   const article=records.get(link.getAttribute('data-news-preview'));if(!article)return;
-  e.preventDefault();open(article);
- });
+  e.preventDefault();e.stopPropagation();open(article);
+ },true);
  window.BRMINewsPreview={register(namespace,items){(Array.isArray(items)?items:[]).forEach((x,i)=>records.set(namespace+':'+i,x))},close};
 })();

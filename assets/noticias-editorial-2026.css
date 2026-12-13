@@ -299,3 +299,13 @@ body.brmi-2026 .news-main .rt-news-card-photo{aspect-ratio:16/9;margin:-22px -22
  body.brmi-2026 .news-home-grid .rt-news-side{grid-template-columns:112px minmax(0,1fr)}
  body.brmi-2026 .news-home-grid .rt-news-side-copy{padding:13px 14px!important}
 }
+
+/* Resumo com imagem em destaque, padrão funcional inspirado na ANALIZI. */
+.rt-news-dialog{width:min(820px,100%)}
+.rt-news-dialog-body{padding-top:28px}
+.rt-news-dialog h2{margin:12px 0 20px}
+.rt-news-dialog-photo{width:100%;aspect-ratio:16/9;border-radius:12px;margin:0 0 20px;box-shadow:0 10px 30px rgba(7,24,43,.12)}
+.rt-news-summary-card{padding:20px 22px;border:1px solid #d7e4e7;border-radius:12px;background:#f4f8f8}
+.rt-news-summary-card>span{display:block;margin-bottom:8px;color:#0d6673;font-size:11px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
+.rt-news-summary-card .rt-news-dialog-text{margin:0}
+@media(max-width:590px){.rt-news-dialog-body{padding:20px 16px 24px}.rt-news-summary-card{padding:16px}.rt-news-dialog-photo{border-radius:9px;margin-bottom:16px}}
