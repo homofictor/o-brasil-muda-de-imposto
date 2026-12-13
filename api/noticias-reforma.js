@@ -29,7 +29,7 @@ function cleanTitle(title,source){
   if(suffix){
     const tail=normalize(suffix[1]);
     const sourceNorm=normalize(s);
-    if(tail && (sourceNorm.includes(tail)||tail.includes(sourceNorm)||/noticias|news|jornal|portal/.test(tail))){
+    if(tail && (sourceNorm.includes(tail)||tail.includes(sourceNorm)||/noticias|news|jornal|portal|receita federal|senado federal|camara dos deputados|ministerio da fazenda|agencia brasil/.test(tail))){
       t=t.slice(0,suffix.index).trim();
     }
   }
@@ -250,7 +250,7 @@ async function handler(req,res){
     .sort((a,b)=>preliminaryScore(b)-preliminaryScore(a)||itemTime(b)-itemTime(a))
     .slice(0,Math.min(30,Math.max(20,requested+8)));
   const candidateIds=new Set(liveCandidates.map(x=>x.id));
-  const enrichedLive=await enrichItems(liveCandidates,{concurrency:8,timeoutMs:2200,maxBytes:750000,deadlineMs:7000});
+  const enrichedLive=await enrichItems(liveCandidates,{concurrency:8,timeoutMs:2000,maxBytes:750000,deadlineMs:6000});
   const enrichedById=new Map(enrichedLive.map(x=>[x.id,x]));
   const pool=deduped
     .filter(x=>x.provider==="Curadoria editorial"||candidateIds.has(x.id))

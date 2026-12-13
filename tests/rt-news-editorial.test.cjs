@@ -139,3 +139,9 @@ test('decodifica link do Google News via assinatura e batchexecute', async () =>
   assert.equal(calls.length, 2);
   assert.equal(calls[1].method, 'POST');
 });
+
+test('rejeita descrição genérica do site sem relação com a manchete', () => {
+  const html = '<meta name="description" content="O mais completo veículo independente sobre Direito e Justiça em língua portuguesa. Dezenas de notícias, artigos e entrevistas diariamente.">';
+  const result = extractArticleSummary('Competência judicial da reforma tributária segue indefinida', html);
+  assert.equal(result.summary, '');
+});
