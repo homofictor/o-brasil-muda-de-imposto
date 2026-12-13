@@ -4,6 +4,9 @@ const {
   excerpt,
   summarizeText,
   extractArticleSummary,
+  extractArticleImage,
+  validateImageCandidate,
+  ensureImage,
   fallbackSummary,
   validatePublicUrl,
   enrichItem,
@@ -144,4 +147,48 @@ test('rejeita descrição genérica do site sem relação com a manchete', () =>
   const html = '<meta name="description" content="O mais completo veículo independente sobre Direito e Justiça em língua portuguesa. Dezenas de notícias, artigos e entrevistas diariamente.">';
   const result = extractArticleSummary('Competência judicial da reforma tributária segue indefinida', html);
   assert.equal(result.summary, '');
+});
+
+
+test('extrai imagem JSON-LD com crédito e dimensões', () => {
+  const html = `<script type="application/ld+json">${JSON.stringify({'@type':'NewsArticle',image:{url:'/imagens/materia.jpg',caption:'Reunião sobre IBS',creditText:'Foto: Agência Exemplo',width:1200,height:675}})}</script>`;
+  const image = extractArticleImage(html, 'https://exemplo.com/noticias/materia', 'IBS em debate');
+  assert.equal(image.imageUrl, 'https://exemplo.com/imagens/materia.jpg');
+  assert.equal(image.imageAlt, 'Reunião sobre IBS');
+  assert.equal(image.imageCredit, 'Foto: Agência Exemplo');
+  assert.equal(image.imageOrigin, 'json-ld-image');
+});
+
+test('extrai og:image relativa e twitter:image', () => {
+  const og = extractArticleImage('<meta property="og:image" content="../foto-cbs.webp"><meta property="og:image:alt" content="Equipe da Receita">', 'https://exemplo.com/a/b/materia', 'CBS');
+  assert.equal(og.imageUrl, 'https://exemplo.com/a/foto-cbs.webp');
+  assert.equal(og.imageAlt, 'Equipe da Receita');
+  const twitter = extractArticleImage('<meta name="twitter:image" content="https://cdn.exemplo.com/materia.jpg">', 'https://exemplo.com/materia', 'CBS');
+  assert.equal(twitter.imageOrigin, 'twitter:image');
+});
+
+test('extrai link image_src e imagem editorial com srcset', () => {
+  const linked = extractArticleImage('<link rel="image_src" href="/capa.jpg">', 'https://exemplo.com/materia', 'Capa');
+  assert.equal(linked.imageOrigin, 'link-image-src');
+  const editorial = extractArticleImage('<article><figure><img src="/pequena.jpg" srcset="/media.jpg 600w, /grande.jpg 1200w" alt="Foto da reunião"><figcaption>Foto: Divulgação</figcaption></figure></article>', 'https://exemplo.com/materia', 'Reunião');
+  assert.equal(editorial.imageUrl, 'https://exemplo.com/grande.jpg');
+  assert.equal(editorial.imageCredit, 'Foto: Divulgação');
+});
+
+test('rejeita logo, ícone, avatar, pixel e imagem pequena', () => {
+  for (const url of [
+    'https://exemplo.com/assets/logo.png',
+    'https://exemplo.com/assets/icon-512.png',
+    'https://exemplo.com/avatar/autor.jpg',
+    'https://exemplo.com/pixel.gif',
+    'https://exemplo.com/foto-120x80.jpg'
+  ]) assert.equal(validateImageCandidate({url}, 'https://exemplo.com/materia'), null, url);
+  assert.equal(validateImageCandidate({url:'https://exemplo.com/foto.jpg',width:200,height:120}, 'https://exemplo.com/materia'), null);
+});
+
+test('sem imagem confiável usa capa editorial do portal por tema', () => {
+  const item = ensureImage({title:'Split payment em 2027',topic:'split-payment',url:'https://exemplo.com/materia'});
+  assert.equal(item.imageUrl, '/assets/news-covers/split-payment.svg');
+  assert.equal(item.imageSource, 'portal');
+  assert.match(item.imageCredit, /Capa editorial/);
 });

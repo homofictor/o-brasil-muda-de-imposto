@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/assets/institutional-a11y.css?v=20261103-1">
 <link rel="stylesheet" href="/assets/editorial-2026.css?v=20261112">
 <link rel="stylesheet" href="/assets/portal-unificado-2026.css?v=20261112-b">
-<link rel="stylesheet" href="/assets/noticias-editorial-2026.css?v=20261113-editorial">
+<link rel="stylesheet" href="/assets/noticias-editorial-2026.css?v=20261213-news3">
 <link rel="stylesheet" href="/assets/marca-2026.css?v=20261112"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/brmi-app-192.png">
 </head>
@@ -42,10 +42,10 @@
 </div>
 <p class="news-count" id="newsCount"></p>
 <div class="news-grid" id="newsGrid"><div class="news-empty">Carregando notícias...</div></div>
-<section class="news-method"><h2>Critérios de seleção, fontes e resumos</h2><p>Priorizamos Receita Federal, Comitê Gestor do IBS, Planalto, Congresso, TCU e órgãos públicos. Também incluímos matérias jornalísticas quando trazem contexto empresarial, regional ou setorial relevante. O sistema busca reduzir conteúdo duplicado e irrelevante. Quando a fonte permite, o resumo é extrativo e usa somente trechos da matéria original. Se houver bloqueio ou paywall, o portal identifica a leitura como feita pelo título e não afirma fatos além da manchete. Imagens de veículos externos não são republicadas sem autorização.</p></section>
+<section class="news-method"><h2>Critérios de seleção, fontes e resumos</h2><p>Priorizamos Receita Federal, Comitê Gestor do IBS, Planalto, Congresso, TCU e órgãos públicos. Também incluímos matérias jornalísticas quando trazem contexto empresarial, regional ou setorial relevante. O sistema busca reduzir conteúdo duplicado e irrelevante. Quando a fonte permite, o resumo é extrativo e usa somente trechos da matéria original. Se houver bloqueio ou paywall, o portal identifica a leitura como feita pelo título e não afirma fatos além da manchete. Quando disponíveis, as imagens são carregadas diretamente do endereço público da fonte, com crédito; sem imagem confiável, o portal usa capa editorial própria por tema.</p></section>
 </div></main>
 <footer><div class="wrap">O Brasil muda de imposto · Wagner Rubim Rangel · Homo Fictor Edições Independentes</div></footer>
-<script src="/assets/news-dialog-2026.js?v=20261213-news2"></script>
+<script src="/assets/news-dialog-2026.js?v=20261213-news3"></script>
 <script>
 (async function(){
   const grid=document.getElementById('newsGrid'),updated=document.getElementById('newsUpdated'),
@@ -61,6 +61,9 @@
     'creditos':'Créditos','setorial':'Setorial e regional','geral':'Geral'
   }[t]||'Geral');
 
+
+  const covers={'ibs-cbs':'/assets/news-covers/ibs-cbs.svg','simples':'/assets/news-covers/simples.svg','split-payment':'/assets/news-covers/split-payment.svg','imposto-seletivo':'/assets/news-covers/imposto-seletivo.svg','documentos-fiscais':'/assets/news-covers/documentos-fiscais.svg','creditos':'/assets/news-covers/creditos.svg','setorial':'/assets/news-covers/setorial.svg','geral':'/assets/news-covers/geral.svg'};
+  grid.addEventListener('error',e=>{const img=e.target;if(img&&img.tagName==='IMG'&&img.dataset.newsCover&&img.src!==new URL(img.dataset.newsCover,location.href).href)img.src=img.dataset.newsCover;},true);
   function matches(n){
     const q=(search.value||'').trim().toLowerCase();
     const filterOk=active==='todos' ||
@@ -79,7 +82,10 @@
       const d=new Date((n.date||'')+'T12:00:00');
       const date=Number.isNaN(d.getTime())?'Data não informada':d.toLocaleDateString('pt-BR');
       const cls=/oficial/i.test(n.type||'')?'news-card official':'news-card';
+      const cover=covers[n.topic]||covers.geral;
+      const image=safeUrl(n.imageUrl)||cover;
       return '<a class="'+cls+'" href="'+esc(safeUrl(n.url))+'" data-news-preview="list:'+items.indexOf(n)+'" aria-haspopup="dialog">'+
+        '<figure class="rt-news-card-photo"><img src="'+esc(image)+'" data-news-cover="'+esc(cover)+'" alt="'+esc(n.imageAlt||('Imagem da matéria: '+n.title))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="1200" height="675">'+(n.imageCredit?'<figcaption>'+esc(n.imageCredit)+'</figcaption>':'')+'</figure>'+
         '<div class="news-meta"><span class="news-pill">'+esc(n.type)+'</span><span class="news-pill">'+esc(n.region)+'</span></div>'+
         '<div class="news-topic">'+esc(topicLabel(n.topic))+(n.summaryLabel?' · '+esc(n.summaryLabel):'')+'</div>'+
         '<h3>'+esc(n.title)+'</h3>'+(n.summary?'<p>'+esc(n.summary)+'</p>':'')+
@@ -111,7 +117,7 @@
   });
 })();
 </script>
-<script defer src="/assets/radar-home-2026.js?v=20261113-editorial"></script>
+<script defer src="/assets/radar-home-2026.js?v=20261213-news3"></script>
 <script defer src="/assets/usage.js?v=20260922-metrics1"></script>
 <script defer src="/assets/pwa-register.js"></script>
 </body>

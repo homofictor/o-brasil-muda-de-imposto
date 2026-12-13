@@ -1,5 +1,5 @@
 const curated = require("../data/noticias-reforma.json");
-const {excerpt, enrichItems, fallbackSummary, likelySameEvent} = require("../lib/rt-news-editorial.js");
+const {excerpt, enrichItems, fallbackSummary, likelySameEvent, ensureImage} = require("../lib/rt-news-editorial.js");
 
 function decodeXml(value=""){
   return String(value||"")
@@ -152,6 +152,8 @@ function finalScore(item,now=Date.now()){
   else if(item.summaryType==="titulo")score-=8;
   if(item.provider==="Curadoria editorial"&&ageHours(item,now)<=21*24)score+=8;
   if(item.summary&&item.summary.length>=180)score+=3;
+  if(item.imageSource==="fonte"&&item.imageUrl)score+=8;
+  else if(item.imageUrl)score+=2;
   return score;
 }
 function dedupe(items){
@@ -213,14 +215,14 @@ function selectItems(items,requested){
   return selected.sort((a,b)=>itemTime(b)-itemTime(a)||finalScore(b,now)-finalScore(a,now));
 }
 function ensureSummary(item){
-  if(item.summary)return item;
-  return {
+  if(item.summary)return ensureImage(item);
+  return ensureImage({
     ...item,
     summary:fallbackSummary(item),
     summaryType:"titulo",
     summaryLabel:"Leitura rápida pelo título",
     summaryOrigin:"manchete-e-tema"
-  };
+  });
 }
 
 const responseCache=new Map();
@@ -250,12 +252,17 @@ async function handler(req,res){
     .sort((a,b)=>preliminaryScore(b)-preliminaryScore(a)||itemTime(b)-itemTime(a))
     .slice(0,Math.min(30,Math.max(20,requested+8)));
   const candidateIds=new Set(liveCandidates.map(x=>x.id));
-  const enrichedLive=await enrichItems(liveCandidates,{concurrency:8,timeoutMs:2000,maxBytes:750000,deadlineMs:6000});
-  const enrichedById=new Map(enrichedLive.map(x=>[x.id,x]));
-  const pool=deduped
-    .filter(x=>x.provider==="Curadoria editorial"||candidateIds.has(x.id))
-    .map(x=>ensureSummary(enrichedById.get(x.id)||x));
+  const enrichCandidates=deduped.filter(x=>x.provider==="Curadoria editorial"||candidateIds.has(x.id));
+  const enriched=await enrichItems(enrichCandidates,{concurrency:8,timeoutMs:2000,maxBytes:750000,deadlineMs:6500});
+  const enrichedById=new Map(enriched.map(x=>[x.id,x]));
+  const pool=enrichCandidates.map(x=>ensureSummary(enrichedById.get(x.id)||x));
   const items=selectItems(pool,requested).map(ensureSummary);
+  const imageStats={
+    fonte:items.filter(x=>x.imageSource==="fonte"&&x.imageUrl).length,
+    portal:items.filter(x=>x.imageSource==="portal"&&x.imageUrl).length,
+    sem_imagem:items.filter(x=>!x.imageUrl).length,
+    total:items.length
+  };
   const summaryStats={
     fonte:items.filter(x=>x.summaryType==="fonte").length,
     curadoria:items.filter(x=>x.summaryType==="curadoria").length,
@@ -265,11 +272,12 @@ async function handler(req,res){
 
   const body={
     ok:true,
-    provider:"Google News RSS + leitura da fonte original + curadoria editorial",
+    provider:"Google News RSS + leitura e imagem da fonte original + curadoria editorial",
     updated_at:new Date().toISOString(),
     automatic:true,
     criteria:"Notícias filtradas por relevância para a Reforma Tributária do Consumo. Resumos extrativos usam somente texto da fonte; quando a leitura é bloqueada, a leitura pelo título é identificada e não afirma fatos além da manchete. Mudanças legais só devem ser tratadas como regra vigente quando confirmadas por fonte oficial.",
     summary_stats:summaryStats,
+    image_stats:imageStats,
     topics:[
       {key:"geral",label:"Geral"},
       {key:"ibs-cbs",label:"IBS e CBS"},

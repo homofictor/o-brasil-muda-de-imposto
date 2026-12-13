@@ -32,7 +32,7 @@ test('API enriquece RSS, mistura curadoria e nunca entrega resumo vazio', async 
       return new Response(rss, {status: 200, headers: {'content-type': 'application/rss+xml'}});
     }
     if (href.includes('93.184.216.34')) {
-      return new Response('<html><head><meta name="description" content="A Receita Federal definiu procedimentos para documentos fiscais da CBS e estabeleceu prazo de adaptação das empresas em 2027."></head></html>', {
+      return new Response('<html><head><meta property="og:image" content="/imagens/documentos-cbs.jpg"><meta property="og:image:alt" content="Documentos fiscais da CBS"><meta name="description" content="A Receita Federal definiu procedimentos para documentos fiscais da CBS e estabeleceu prazo de adaptação das empresas em 2027."></head></html>', {
         status: 200,
         headers: {'content-type': 'text/html'}
       });
@@ -52,6 +52,11 @@ test('API enriquece RSS, mistura curadoria e nunca entrega resumo vazio', async 
     assert.ok(res.body.items.some(item => item.summaryType === 'curadoria'));
     assert.ok(res.body.items.some(item => item.summaryType === 'titulo'));
     assert.equal(res.body.summary_stats.total, res.body.items.length);
+    assert.ok(res.body.items.every(item => item.imageUrl));
+    assert.ok(res.body.items.some(item => item.imageSource === 'fonte'));
+    assert.ok(res.body.items.some(item => item.imageSource === 'portal'));
+    assert.equal(res.body.image_stats.sem_imagem, 0);
+    assert.equal(res.body.image_stats.total, res.body.items.length);
     assert.doesNotMatch(JSON.stringify(res.body), /não disponibilizou informações suficientes/);
   } finally {
     global.fetch = originalFetch;
