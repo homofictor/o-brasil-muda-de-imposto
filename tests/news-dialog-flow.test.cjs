@@ -212,17 +212,17 @@ test('item sem imagem usa capa editorial identificada no resumo', () => {
   assert.match(content.innerHTML, /data-news-open-reader/);
 });
 
-test('páginas usam news5 e service worker não serve diálogo antigo pelo caminho', () => {
+test('páginas usam news6 e service worker não serve diálogo antigo pelo caminho', () => {
   const root = path.join(__dirname, '..');
   for (const file of ['index.html', 'noticias-reforma.html', 'atualizacoes-reforma.html', 'app/index.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
-    assert.match(html, /news-dialog-2026\.js\?v=20261213-news5/, file);
-    assert.match(html, /noticias-editorial-2026\.css\?v=20261213-news5/, file);
+    assert.match(html, /news-dialog-2026\.js\?v=20261213-news6/, file);
+    assert.match(html, /noticias-editorial-2026\.css\?v=20261213-news6/, file);
     assert.doesNotMatch(html, /20261213-news3/, file);
   }
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(sw, /brmi-pwa-20261213-news5/);
+  assert.match(sw, /brmi-pwa-20261213-redesign2/);
   assert.match(sw, /NETWORK_FIRST_PATHS/);
-  assert.match(sw, /news-dialog-2026\.js\?v=20261213-news5/);
+  assert.match(sw, /news-dialog-2026\.js\?v=20261213-news6/);
   assert.doesNotMatch(sw, /caches\.match\(path\)\.then\(cached=>cached\|\|fetch\(req\)\)/);
 });
