@@ -42,10 +42,10 @@
 </div>
 <p class="news-count" id="newsCount"></p>
 <div class="news-grid" id="newsGrid"><div class="news-empty">Carregando notícias...</div></div>
-<section class="news-method"><h2>Critérios de seleção, fontes e resumos</h2><p>Priorizamos Receita Federal, Comitê Gestor do IBS, Planalto, Congresso, TCU e órgãos públicos. Também incluímos matérias jornalísticas quando trazem contexto empresarial, regional ou setorial relevante. O sistema busca reduzir conteúdo duplicado e irrelevante. Resumos automáticos podem refletir apenas a descrição do feed, não a leitura integral da reportagem. Imagens de veículos externos não são republicadas sem autorização.</p></section>
+<section class="news-method"><h2>Critérios de seleção, fontes e resumos</h2><p>Priorizamos Receita Federal, Comitê Gestor do IBS, Planalto, Congresso, TCU e órgãos públicos. Também incluímos matérias jornalísticas quando trazem contexto empresarial, regional ou setorial relevante. O sistema busca reduzir conteúdo duplicado e irrelevante. Quando a fonte permite, o resumo é extrativo e usa somente trechos da matéria original. Se houver bloqueio ou paywall, o portal identifica a leitura como feita pelo título e não afirma fatos além da manchete. Imagens de veículos externos não são republicadas sem autorização.</p></section>
 </div></main>
 <footer><div class="wrap">O Brasil muda de imposto · Wagner Rubim Rangel · Homo Fictor Edições Independentes</div></footer>
-<script src="/assets/news-dialog-2026.js?v=20261112"></script>
+<script src="/assets/news-dialog-2026.js?v=20261213-news2"></script>
 <script>
 (async function(){
   const grid=document.getElementById('newsGrid'),updated=document.getElementById('newsUpdated'),
@@ -81,7 +81,7 @@
       const cls=/oficial/i.test(n.type||'')?'news-card official':'news-card';
       return '<a class="'+cls+'" href="'+esc(safeUrl(n.url))+'" data-news-preview="list:'+items.indexOf(n)+'" aria-haspopup="dialog">'+
         '<div class="news-meta"><span class="news-pill">'+esc(n.type)+'</span><span class="news-pill">'+esc(n.region)+'</span></div>'+
-        '<div class="news-topic">'+esc(topicLabel(n.topic))+'</div>'+
+        '<div class="news-topic">'+esc(topicLabel(n.topic))+(n.summaryLabel?' · '+esc(n.summaryLabel):'')+'</div>'+
         '<h3>'+esc(n.title)+'</h3>'+(n.summary?'<p>'+esc(n.summary)+'</p>':'')+
         '<div class="news-source"><span>'+esc(n.source)+'</span><span>'+esc(date)+'</span></div><span class="rt-news-open">Ler resumo no portal</span></a>';
     }).join('')||'<div class="news-empty">Nenhuma notícia corresponde aos filtros selecionados.</div>';
