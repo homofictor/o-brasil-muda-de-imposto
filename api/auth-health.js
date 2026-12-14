@@ -12,5 +12,5 @@ module.exports=async function handler(req,res){
     if(!r.ok)return res.status(502).json({ok:false,configured:true,external:{google:false},upstreamStatus:r.status});
     const settings=await r.json().catch(()=>({}));
     return res.status(200).json({ok:true,configured:true,external:{google:settings?.external?.google===true}});
-  }catch(_){return res.status(502).json({ok:false,configured:true,external:{google:false}});}
+  }catch(e){return res.status(502).json({ok:false,configured:true,external:{google:false},upstreamError:String(e?.name||'fetch_error').slice(0,40)});}
 };
