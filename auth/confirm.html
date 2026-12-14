@@ -28,16 +28,18 @@
   const rawNext=params.get('next')||'/360/';
   let next='/360/';
   try{const u=new URL(rawNext,location.origin);
-    if(u.origin===location.origin&&/^\/(360|empresa-360|bolsa-360|simulador|comunidade\.html|cadastro\.html)(\/|$)/.test(u.pathname))next=u.pathname+u.search+u.hash;
+    if(u.origin===location.origin&&!u.pathname.startsWith('/auth/'))next=u.pathname+u.search+u.hash;
   }catch(_){}
   try{
+    const oauthError=params.get('error_description')||params.get('error');
+    if(oauthError)throw new Error(/access_denied|cancel/i.test(oauthError)?'Acesso cancelado. Você pode tentar novamente ou usar e-mail e senha.':'O Google não concluiu o acesso. Tente novamente ou use e-mail e senha.');
     const cfg=await fetch('/api/360-config',{headers:{Accept:'application/json'},cache:'no-store'}).then(r=>r.json());
     if(!cfg.configured)throw new Error('Autenticação não configurada.');
     const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     const {data,error}=await client.auth.getSession();
     if(error)throw error;
     if(!data.session){
-      await new Promise(resolve=>setTimeout(resolve,450));
+      await new Promise(resolve=>setTimeout(resolve,900));
       const retry=await client.auth.getSession();
       if(retry.error)throw retry.error;
       if(!retry.data.session)throw new Error('A sessão não foi confirmada.');
@@ -47,7 +49,7 @@
     history.replaceState(null,'',location.pathname+'?next='+encodeURIComponent(next));
     location.replace(next);
   }catch(err){
-    status.textContent='Não foi possível concluir o acesso. Volte e use e-mail e senha enquanto o acesso social é revisado.';
+    status.textContent=err?.message&&/cancelado|Google/.test(err.message)?err.message:'Não foi possível concluir o acesso. Tente novamente ou use e-mail e senha.';
     status.className='status error';
     back.href='/cadastro.html?next='+encodeURIComponent(next);
     back.hidden=false;

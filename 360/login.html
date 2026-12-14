@@ -115,7 +115,7 @@
     configureProviders();
     P360Auth.ready.then(({configured,session})=>{
       if(!configured){$('authStatus').textContent='Estrutura de login pronta. Falta conectar o banco de autenticação ao ambiente de preview.';$('authStatus').className='auth-status error';return;}
-      if(session){const q=new URLSearchParams(location.search),next=q.get('next')||'/360/';location.replace(next);}
+      if(session){location.replace(nextPath());}
     });
     $('authForm').addEventListener('submit',async e=>{
       e.preventDefault();$('authStatus').textContent='Processando...';$('authStatus').className='auth-status';
@@ -124,7 +124,7 @@
         const result=signup?await P360Auth.signUp(email,password,$('fullName').value.trim(),$('consent').checked,nextPath()):await P360Auth.signInWithPassword(email,password);
         if(result.error)throw result.error;
         if(signup&&!result.data.session){$('authStatus').textContent='Conta criada. Verifique seu e-mail para confirmar o acesso.';$('authStatus').className='auth-status ok';return;}
-        const q=new URLSearchParams(location.search),next=q.get('next')||'/360/';location.replace(next);
+        location.replace(nextPath());
       }catch(err){showErr(err)}
     });
   </script>

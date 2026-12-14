@@ -95,7 +95,7 @@
           policy_version:'2026-10-03',
           policy_accepted_at:new Date().toISOString()
         },
-        emailRedirectTo:location.origin+(redirectPath||'/360/')
+        emailRedirectTo:location.origin+'/auth/confirm.html?next='+encodeURIComponent(safeNext(redirectPath,'/360/'))
       }
     });
   }

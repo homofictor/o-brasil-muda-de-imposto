@@ -6,7 +6,7 @@
   function safePath(raw,fall='/comunidade.html'){
     const v=String(raw||'').trim();
     if(!v.startsWith('/')||v.startsWith('//')||v.includes('\\'))return fall;
-    try{const url=new URL(v,location.origin);return url.origin===location.origin?url.pathname+url.search+url.hash:fall}catch(_){return fall}
+    try{const url=new URL(v,location.origin);return url.origin===location.origin&&!/^\/(auth\/|cadastro\.html|360\/login)/.test(url.pathname)?url.pathname+url.search+url.hash:fall}catch(_){return fall}
   }
   const next=safePath(redirect.get('next'));
   let client=null,mode=redirect.get('modo')==='criar'?'signup':'login',googleEnabled=false;
@@ -59,6 +59,7 @@
         await client.auth.updateUser({data:{policy_version:'2026-11-12',policy_accepted_at:sessionStorage.getItem('brmiPolicyConsent')}}).catch(()=>{});
         sessionStorage.removeItem('brmiPolicyConsent');
       }
+      if(redirect.get('oauth_return')==='1'&&redirect.has('next')&&next!=='/comunidade.html'){location.replace(next);return;}
       displayAccount(result.data.session.user);
     }else message('O acesso está disponível. Escolha entrar ou criar cadastro.');
   }catch(err){
@@ -91,11 +92,11 @@
   });
   $('googleBtn').addEventListener('click',async()=>{
     if(!client||!googleEnabled)return;
-    if(!$('googleTerms').checked){message('É necessário aceitar os termos antes do acesso Google.',true);return}
     sessionStorage.setItem('brmiPolicyConsent',new Date().toISOString());
     const ret='/cadastro.html?oauth_return=1&next='+encodeURIComponent(next);
+    const btn=$('googleBtn');btn.disabled=true;btn.textContent='Abrindo o Google...';
     const result=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/auth/confirm.html?next='+encodeURIComponent(ret)}});
-    if(result.error)message('Acesso com Google indisponível. Use e-mail e senha.',true);
+    if(result.error){btn.disabled=false;btn.textContent='Continuar com Google';message('Acesso com Google indisponível no momento. Use e-mail e senha.',true);}
   });
   $('logoutBtn').addEventListener('click',async()=>{if(client)await client.auth.signOut();location.replace('/cadastro.html')});
   $('resetSubmit').addEventListener('click',async()=>{const pwd=$('newPassword').value;if(!client||pwd.length<8){message('A senha precisa ter pelo menos oito caracteres.',true);return}const res=await client.auth.updateUser({password:pwd});if(res.error){message('Não foi possível atualizar a senha.',true);return}history.replaceState(null,'','/cadastro.html');$('resetPanel').hidden=true;message('Senha atualizada com sucesso.')});

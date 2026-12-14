@@ -42,4 +42,4 @@ a{color:#0c6270}.skip{position:absolute;left:-100vw;top:12px;background:#fff;pad
 :where(a,button,input):focus-visible{outline:3px solid #208391;outline-offset:3px}
 @media(max-width:800px){.shell{grid-template-columns:1fr;margin:25px auto}.presentation{padding:28px;gap:12px}.presentation h1{font-size:26px}.content{padding:27px}}
 @media(max-width:520px){.head .inner{padding:10px 15px;flex-wrap:wrap}.head img{width:285px;max-width:100%}.head nav{gap:12px}.shell{width:calc(100% - 20px)}.content{padding:24px 19px}.presentation{padding:24px 19px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}.google{min-height:48px;font-size:15px}.google-note{font-size:11px;line-height:1.5;color:#5b6b76;text-align:center;margin:8px 0 0}.google-note a{color:#0d6673}
