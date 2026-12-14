@@ -9,7 +9,7 @@ module.exports=async function handler(req,res){
   try{
     // Chave publishable nao e JWT: enviar somente apikey, sem cabecalho de portador.
     const r=await fetchWithTimeout(url.replace(/\/$/,'')+'/auth/v1/settings',{headers:{apikey:key,Accept:'application/json'}},5000);
-    if(!r.ok)return res.status(502).json({ok:false,configured:true,external:{google:false}});
+    if(!r.ok)return res.status(502).json({ok:false,configured:true,external:{google:false},upstreamStatus:r.status});
     const settings=await r.json().catch(()=>({}));
     return res.status(200).json({ok:true,configured:true,external:{google:settings?.external?.google===true}});
   }catch(_){return res.status(502).json({ok:false,configured:true,external:{google:false}});}
