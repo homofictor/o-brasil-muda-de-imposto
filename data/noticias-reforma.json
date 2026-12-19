@@ -1,7 +1,106 @@
 {
-  "updated_at": "2026-12-05",
+  "updated_at": "2026-12-19",
   "criteria": "Seleção editorial de notícias relevantes sobre a Reforma Tributária do Consumo. Mudanças legais só são tratadas como regra vigente quando confirmadas por fonte oficial.",
   "items": [
+    {
+      "id": "adiamento-marco-2027-2026",
+      "date": "2026-12-19",
+      "title": "Governo propõe adiar a nova etapa para março de 2027",
+      "summary": "O acordo anunciado em 19/12 prevê mais dois meses de adaptação. O calendário de 1º de janeiro continua vigente até eventual decisão do STF.",
+      "url": "https://www1.folha.uol.com.br/mercado/2026/12/governo-vai-pedir-ao-stf-adiamento-por-2-meses-de-nova-etapa-da-reforma-tributaria.shtml",
+      "source": "Folha de S.Paulo",
+      "type": "Imprensa",
+      "region": "Brasil",
+      "topic": "geral"
+    },
+    {
+      "id": "stf-cronograma-dezembro-2026",
+      "date": "2026-12-18",
+      "title": "STF mantém o início da nova etapa em janeiro",
+      "summary": "Em 18/12, o plenário referendou a negativa de adiamento cautelar. O mérito das ações permanece pendente.",
+      "url": "https://www1.folha.uol.com.br/mercado/2026/12/stf-decide-nao-adiar-inicio-da-reforma-tributaria.shtml",
+      "source": "Folha de S.Paulo",
+      "type": "Imprensa",
+      "region": "Brasil",
+      "topic": "geral"
+    },
+    {
+      "id": "compensacao-cbs-cosit23-2026",
+      "date": "2026-12-17",
+      "title": "CBS e compensação de créditos de outros tributos",
+      "summary": "Parecer interno da Receita restringe a compensação cruzada. Saldos escriturais elegíveis de PIS e Cofins são uma exceção importante.",
+      "url": "https://www.pwc.com.br/pt/thinking-about-taxes/tax-intelligence/2026/tax-intelligence-express-ed61-Parecer-Cosit-23-2026-Vedacao-compensacao-cruzada-CBS.pdf",
+      "source": "PwC",
+      "type": "Análise técnica",
+      "region": "Brasil",
+      "topic": "creditos"
+    },
+    {
+      "id": "comercio-exterior-dezembro-2026",
+      "date": "2026-12-17",
+      "title": "Comércio exterior, drawback e Reporto",
+      "summary": "Três atos conjuntos detalham retorno de bens, habilitação no drawback suspensão e transferência de bens do Reporto.",
+      "url": "https://www.cgibs.gov.br/atos-conjuntos",
+      "source": "CGIBS",
+      "type": "Fonte oficial",
+      "region": "Brasil",
+      "topic": "setorial"
+    },
+    {
+      "id": "rural-cnpj-dezembro-2026",
+      "date": "2026-12-17",
+      "title": "CNPJ de produtores rurais pessoas físicas",
+      "summary": "Produtores de SP e AL já inscritos e contribuintes obrigatórios de IBS/CBS não precisam atualizar o cadastro apenas pela expansão do serviço.",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-esclarece-regras-cadastrais-para-produtores-rurais-de-sao-paulo-e-alagoas",
+      "source": "Receita Federal",
+      "type": "Fonte oficial",
+      "region": "Brasil",
+      "topic": "setorial"
+    },
+    {
+      "id": "projetos-senado-dezembro-2026",
+      "date": "2026-12-17",
+      "title": "Senado aprova PLP 342/2026 sobre diferimento nas vendas de produtos in natura",
+      "summary": "Proposta altera o momento do recolhimento de IBS e CBS em operações elegíveis e segue à Câmara. Ainda não é lei.",
+      "url": "https://www12.senado.leg.br/noticias/materias/2026/12/17/projeto-permite-que-produtor-rural-adie-ibs-e-cbs-na-venda-de-produtos-in-natura",
+      "source": "Senado Federal",
+      "type": "Fonte oficial",
+      "region": "Brasil",
+      "topic": "setorial"
+    },
+    {
+      "id": "filantropicas-plp45-2026",
+      "date": "2026-12-16",
+      "title": "Senado aprova PLP 45/2026 sobre créditos de instituições filantrópicas",
+      "summary": "Proposta busca evitar resíduo de IBS e CBS nas compras das instituições abrangidas. Segue à Câmara.",
+      "url": "https://www12.senado.leg.br/noticias/materias/2026/12/16/senado-aprova-projeto-que-impede-aumento-de-tributos-sobre-filantropicas",
+      "source": "Senado Federal",
+      "type": "Fonte oficial",
+      "region": "Brasil",
+      "topic": "setorial"
+    },
+    {
+      "id": "simples-2027-prazo-20-dezembro",
+      "date": "2026-12-16",
+      "title": "Simples Nacional 2027 tem prazo em 20 de dezembro para informar receitas anteriores",
+      "summary": "Empresas obrigadas devem conferir informações do PGDAS-D. A proposta de adiamento da reforma não altera automaticamente este prazo.",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/simples-nacional-2027-prazo-para-conferir-e-informar-receitas-anteriores-termina-em-20-de-dezembro",
+      "source": "Receita Federal",
+      "type": "Fonte oficial",
+      "region": "Brasil",
+      "topic": "simples"
+    },
+    {
+      "id": "ato15-recolhimento-2027",
+      "date": "2026-12-16",
+      "title": "Regime transitório amplia prazo do saldo de IBS e CBS em 2027",
+      "summary": "Ato Conjunto nº 15/2026 mantém recolhimento estimado nas hipóteses aplicáveis e estende o prazo de acerto do saldo definitivo.",
+      "url": "https://www.gov.br/fazenda/pt-br/assuntos/noticias/2026/dezembro/receita-federal-e-comite-gestor-ampliam-prazo-para-pagar-cbs-e-ibs-de-janeiro-a-outubro-de-2027",
+      "source": "Ministério da Fazenda",
+      "type": "Fonte oficial",
+      "region": "Brasil",
+      "topic": "ibs-cbs"
+    },
     {
       "id": "cooperativas-opcao-2027-2026-12-03",
       "date": "2026-12-03",
