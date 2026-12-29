@@ -49,3 +49,14 @@ test("Feed handler produces nonempty attributed summaries and excludes headline-
   assert.equal(status,200);assert.equal(payload.items.length,24);assert.equal(payload.summary_coverage.with_summary,24);assert.ok(payload.items.every(x=>x.summary.trim().length>=35));assert.ok(payload.items.some(x=>x.url==="https://agenciabrasil.ebc.com.br/materia-exemplo"));assert.ok(payload.items.every(x=>!x.url.includes("news.google.com/rss/articles/a")));
  }finally{global.fetch=oldFetch;}
 });
+
+test("Frontend shares one feed request and displays dated editorial fallback if both routes fail",async()=>{
+ const vm=require("node:vm"),fs=require("node:fs");
+ let requests=0;
+ const context={window:{},document:{addEventListener(){}},URL,AbortController,setTimeout,clearTimeout,fetch:async()=>{requests++;throw Error("network unavailable")}};
+ vm.runInNewContext(fs.readFileSync(require.resolve("../assets/news-dialog-2026.js"),"utf8"),context);
+ const [full,home]=await Promise.all([context.window.BRMINewsPreview.loadFeed(24),context.window.BRMINewsPreview.loadFeed(8)]);
+ assert.equal(requests,2);assert.equal(full.items.length,24);assert.equal(home.items.length,8);
+ assert.equal(full.fallback,true);assert.equal(full.updated_at,"2026-12-29");
+ assert.ok(full.items.every(x=>x.summary.length>=35&&x.summary_kind==="editorial"&&x.url.startsWith("https://")));
+});

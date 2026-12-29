@@ -10,3 +10,5 @@ Os mesmos resumos estão nos destaques da página inicial e de atualizações, l
 
 ## Validação
 Testes automatizados de rejeição de conteúdo vazio/manchete duplicada/legenda, limite de trecho de fonte, validação de URL, metadados, deduplicação e API com feeds simulados.
+
+O carregador compartilha uma única consulta por página, usa limites de tempo e inclui uma reserva editorial datada no próprio arquivo JavaScript para manter os resumos mesmo se tanto a API quanto o arquivo de dados falharem. O teste de contingência simula as duas falhas.
