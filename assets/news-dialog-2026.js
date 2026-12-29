@@ -14,12 +14,28 @@
   layer.addEventListener('click',e=>{if(e.target.closest('[data-news-dismiss]'))close()});
   return layer;
  }
+ const hasSummary=n=>n&&typeof n.summary==="string"&&n.summary.trim().length>=35&&safe(n.url)&&n.title;
+ const kind=n=>n.summary_kind==="publisher_excerpt"?"Descrição da publicação":"Síntese editorial";
+ function unique(items,limit){
+  const seen=new Set(),out=[];for(const n of items.filter(hasSummary)){const k=String(n.title).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(!k||seen.has(k))continue;seen.add(k);out.push(n);if(out.length>=limit)break;}return out;
+ }
+ async function loadFeed(limit=24){
+  let data={},items=[];
+  try{const r=await fetch("/api/noticias-reforma?limit="+encodeURIComponent(limit)+"&v=20261229-resumos",{cache:"no-store"});if(r.ok){data=await r.json();items=unique(Array.isArray(data.items)?data.items:[],limit);}}catch(_){}
+  let fallback=false;
+  if(items.length<limit){
+   try{const r=await fetch("/data/noticias-reforma.json?v=20261229-resumos",{cache:"no-store"});if(r.ok){const curated=await r.json();const rows=(Array.isArray(curated.items)?curated.items:[]).map(n=>({...n,summary_kind:"editorial",provider:"Curadoria editorial"})).sort((a,b)=>Date.parse(b.publishedAt||b.date)-Date.parse(a.publishedAt||a.date));const merged=unique([...items,...rows],limit);fallback=merged.length>items.length;items=merged;if(!data.updated_at)data.updated_at=curated.updated_at;}}catch(_){}
+  }
+  if(!items.length)throw new Error("Sem notícias verificáveis");
+  return {...data,items,fallback};
+ }
  function open(item){
   const url=safe(item?.url);if(!url)return;
   ensure();lastFocus=document.activeElement;
   const title=esc(item.title||'Notícia da Reforma Tributária');
-  const description=item.summary&&String(item.summary).trim()?esc(item.summary):'A fonte não disponibilizou informações suficientes para elaborar um resumo factual confiável. Leia a matéria original para conferir os detalhes.';
-  document.getElementById('rtNewsDialogContent').innerHTML='<div class="rt-news-dialog-body"><div class="rt-news-dialog-meta"><span>'+esc(item.topicLabel||topic(item.topic))+'</span><span>'+esc(item.source||'Fonte original')+'</span><span>'+esc(date(item.publishedAt||item.date))+'</span></div><h2 id="rtNewsDialogTitle">'+title+'</h2><p id="rtNewsDialogDescription" class="rt-news-dialog-text">'+description+'</p><div class="rt-news-dialog-notice"><strong>Nota editorial</strong><p>O resumo utiliza somente a descrição disponível na fonte. Não representa leitura integral da reportagem nem comprovação de mudança normativa.</p></div><div class="rt-news-dialog-actions"><a class="rt-news-dialog-original" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Ler reportagem na fonte original ↗</a><button type="button" data-news-dismiss class="rt-news-dialog-secondary">Voltar ao portal</button></div></div>';
+  const description=hasSummary(item)?esc(item.summary):'Esta publicação ainda não dispõe de uma síntese verificável. Consulte o texto original.';
+  const summaryLabel=kind(item),note=item.summary_kind==='publisher_excerpt'?'Descrição ou trecho breve disponibilizado pela publicação, com atribuição ao veículo. Para todos os detalhes, consulte a reportagem original.':'Síntese editorial elaborada a partir da publicação identificada. Leia a matéria original para conhecer o contexto completo.';
+  document.getElementById('rtNewsDialogContent').innerHTML='<div class="rt-news-dialog-body"><div class="rt-news-dialog-meta"><span>'+esc(item.topicLabel||topic(item.topic))+'</span><span>'+esc(item.source||'Fonte original')+'</span><span>'+esc(date(item.publishedAt||item.date))+'</span></div><h2 id="rtNewsDialogTitle">'+title+'</h2><div class="rt-news-summary-kind">'+esc(summaryLabel)+'</div><p id="rtNewsDialogDescription" class="rt-news-dialog-text">'+description+'</p><div class="rt-news-dialog-notice"><strong>Fonte e contexto</strong><p>'+esc(note)+' As notícias não comprovam, por si só, alterações normativas.</p></div><div class="rt-news-dialog-actions"><a class="rt-news-dialog-original" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Ler reportagem na fonte original ↗</a><button type="button" data-news-dismiss class="rt-news-dialog-secondary">Voltar ao portal</button></div></div>';
   layer.hidden=false;document.body.classList.add('rt-news-dialog-open');layer.querySelector('.rt-news-dialog-close').focus();
   document.addEventListener('keydown',handleKey);
  }
@@ -42,5 +58,5 @@
   const article=records.get(link.getAttribute('data-news-preview'));if(!article)return;
   e.preventDefault();open(article);
  });
- window.BRMINewsPreview={register(namespace,items){(Array.isArray(items)?items:[]).forEach((x,i)=>records.set(namespace+':'+i,x))},close};
+ window.BRMINewsPreview={loadFeed,hasSummary,kind,register(namespace,items){(Array.isArray(items)?items:[]).forEach((x,i)=>records.set(namespace+':'+i,x))},close};
 })();
