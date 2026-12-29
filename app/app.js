@@ -15,16 +15,15 @@ function itemNode(item,index){
  const a=document.createElement('a');a.className='news-item';a.href=safeUrl(item.url);a.setAttribute('data-news-preview','app:'+index);a.setAttribute('aria-haspopup','dialog');
  const small=document.createElement('small');small.textContent=(item.topicLabel||'Reforma Tributária')+' · '+dateLabel(item.publishedAt||item.date);
  const title=document.createElement('h3');title.textContent=item.title;
+ const summary=document.createElement('p');summary.className='news-preview-summary';summary.textContent=item.summary;
  const source=document.createElement('p');source.textContent=item.source||'Fonte identificada na matéria';
  const read=document.createElement('span');read.className='read';read.textContent='Ler resumo na plataforma';
- a.append(small,title,source,read);return a;
+ a.append(small,title,summary,source,read);return a;
 }
 async function loadNews(){
  try{
-  const response=await fetch('/api/noticias-reforma?limit=6',{cache:'no-store'});
-  if(!response.ok)throw new Error('feed');
-  const body=await response.json();
-  const items=(Array.isArray(body.items)?body.items:[]).filter(x=>x&&x.title&&safeUrl(x.url)).slice(0,5);
+  const body=await window.BRMINewsPreview.loadFeed(6);
+  const items=body.items.filter(x=>x&&x.title&&safeUrl(x.url)&&x.summary).slice(0,5);
   if(!items.length)throw new Error('empty');
   if(window.BRMINewsPreview)window.BRMINewsPreview.register('app',items);
   list.replaceChildren(...items.map(itemNode));
